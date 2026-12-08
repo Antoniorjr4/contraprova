@@ -58,7 +58,7 @@ def valid_rule(rule, wrap):
 
 def literal(rule):
     name, fields = next(iter(rule.items()))
-    return name+" {"+", ".join(f"{k}: {v}" for k,v in fields.items())+"}"
+    return name+" {"+", ".join(f"{k}: {str(v).lower() if type(v) is bool else v}" for k,v in fields.items())+"}"
 
 
 def ath(work, *args):
@@ -169,21 +169,23 @@ def execute(root,job,resume=False,kill=None):
     bundle=json.loads(row["bundle"])
     require(digest(bundle)==row["hash"] and digest(load(work/"input.json"))==bundle["source"],"entrada alterada desde a preparação")
     store=Store(db,job)
+    samples=load(work/"input.json")["samples"]
     rules,traces,anchors=(bundle[k] for k in ("rules","traces","anchors"))
     start=time.monotonic()
     if bundle["engine"]=="python":
-        verdict=reference.execute(store,rules,traces,anchors)
+        verdict=reference.execute(store,rules,traces,anchors,samples)
     else:
-        rows=[literal({"Pixel":{"idx":n,"x":x,"y":y,"anchor":anchors.get(str(n),-2)}}) for n,(x,y) in enumerate(zip(*traces),1)]
-        args=["["+ ",".join(rows)+"]",*["false" if "Abstain" in r else "true" for r in rules]]
+        rows=[literal({"Pixel":{"idx":n,"x":x,"y":y,"anchor":anchors.get(str(n),-2),
+                               "fallA":samples[n][0]<samples[n-1][0],"fallB":samples[n][1]<samples[n-1][1]}}) for n,(x,y) in enumerate(zip(*traces),1)]
+        args=["["+ ",".join(rows)+"]",*["false" if "Abstain" in r else "true" for r in rules],*[str(next(iter(r.values())).get("lane",0)) for r in rules]]
         with serve(store) as address:
             opts=["--run-id",job,"--wal",work/"curator.wal","--host",address,"--trusted",work/"world.json","--timeout","2"]
             if kill:
                 opts+=["--kill-at",kill]
             verdict=invoke(work,"curate","resumed" if resume else "curator",args,opts,"resume" if resume else "run")
     outcome={"job":job,"verdict":verdict,"engine":bundle["engine"],"input_mode":bundle["input_mode"],"rules":rules}
-    if "Ask" in verdict:
-        idx=verdict["Ask"]["idx"]
+    if "Ask" in verdict or "Boundary" in verdict:
+        idx=next(iter(verdict.values()))["idx"]
         outcome["question"]={"interval":idx,"predictions":[t[idx-1] for t in traces],"sample_pair":load(work/"input.json")["samples"][idx-1:idx+1]}
     if "Published" in verdict:
         with connect(db) as connection:
@@ -193,6 +195,30 @@ def execute(root,job,resume=False,kill=None):
     outcome["curate_s"]=time.monotonic()-start
     save(work/"result.json",outcome)
     return outcome
+
+
+def testify(root, parent, idx, value):
+    root=Path(root).resolve()
+    require(len(parent)==32 and all(c in "0123456789abcdef" for c in parent),"ID inválido")
+    db=root/"catalog.sqlite"
+    with connect(db) as conn:
+        old=conn.execute("SELECT * FROM jobs WHERE id=?",(parent,)).fetchone()
+    require(old is not None,"trabalho ausente")
+    bundle=json.loads(old["bundle"])
+    data=load(root/parent/"input.json")
+    require(digest(bundle)==old["hash"] and digest(data)==bundle["source"],"origem adulterada")
+    result=load(root/parent/"result.json")
+    require(result.get("question",{}).get("interval")==idx and str(idx) not in data["anchors"],"a pergunta pendente trata de outro intervalo")
+    data["anchors"][str(idx)]=value
+    validate(data)
+    job=uuid.uuid4().hex
+    work=root/job
+    work.mkdir(mode=0o700)
+    save(work/"input.json",data)
+    shutil.copyfile(root/parent/"world.json",work/"world.json")
+    bundle.update(source=digest(data),anchors=data["anchors"],parent_job=parent,parent_hash=old["hash"],input_mode="follow-up")
+    register(db,job,old["base"],old["epoch"],bundle)
+    return execute(root,job)
 
 
 def main():
@@ -209,6 +235,10 @@ def main():
         g.add_argument("--replay",type=Path)
     for name in ("commit","resume"):
         sub.add_parser(name).add_argument("job")
+    w=sub.add_parser("witness")
+    w.add_argument("job")
+    w.add_argument("interval",type=int)
+    w.add_argument("value",type=int)
     sub.add_parser("export").add_argument("--version",type=int)
     sub.add_parser("status")
     sub.add_parser("revoke")
@@ -217,6 +247,8 @@ def main():
         job=prepare(args.state,load(args.input),args.engine,args.local_port,args.replay,load(args.script) if args.script else None)
         print("job "+job,file=sys.stderr,flush=True)
         value=execute(args.state,job) if args.cmd=="run" else {"prepared":job}
+    elif args.cmd=="witness":
+        value=testify(args.state,args.job,args.interval,args.value)
     elif args.cmd in ("commit","resume"):
         value=execute(args.state,args.job,resume=args.cmd=="resume")
     else:

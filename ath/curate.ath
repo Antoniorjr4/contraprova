@@ -1,8 +1,8 @@
 module contraprova.curation
 
 -- -2 means no witness, -1 means the witness explicitly reports a gap.
-type Pixel = | Pixel { idx: Int[1..128], x: Int, y: Int, anchor: Int }
-type Verdict = | Published { branch: Int } | Ask { idx: Int } | Insufficient | Contradiction | RolledBack | PendingReview
+type Pixel = | Pixel { idx: Int[1..128], x: Int, y: Int, anchor: Int, fallA: Bool, fallB: Bool }
+type Verdict = | Published { branch: Int } | Ask { idx: Int } | Boundary { idx: Int } | Insufficient | Contradiction | RolledBack | PendingReview
 
 tool stage_series(c: Cap[Stage], branch: Int[0..1], k: own IdemKey) -> Unit
   ! { Stage } compensable by undo_series provider queryable latency 1.0
@@ -18,7 +18,7 @@ tool publish(c: Cap[Catalog], branch: Int[0..1], k: own IdemKey) -> Unit
 
 agent Curator(stage: Cap[Stage], catalog: Cap[Catalog], keys: Cap[IdemKey.Mint])
   budget [tok <= 0, usd <= 0.0, wall <= 60.0] {
-  on decide(rows: List[Pixel,1..128], author: Bool, reviewer: Bool) -> Verdict ! { Stage, Catalog, CompensationFailed, TimeoutUnknown } {
+  on decide(rows: List[Pixel,1..128], author: Bool, reviewer: Bool, laneX: Int[0..1], laneY: Int[0..1]) -> Verdict ! { Stage, Catalog, CompensationFailed, TimeoutUnknown } {
     let supported = any a in rows => a.anchor >= -1 && (any b in rows => b.anchor >= -1 && a.idx != b.idx)
     if not supported { return Insufficient }
     let left = author && (all r in rows => r.anchor == -2 || r.x == r.anchor)
@@ -27,6 +27,15 @@ agent Curator(stage: Cap[Stage], catalog: Cap[Catalog], keys: Cap[IdemKey.Mint])
     if left && right {
       for row in rows {
         if row.x != row.y { return Ask { idx: row.idx } }
+      }
+    }
+    -- An independent observation must cover each downward edge of a surviving lane.
+    -- Two readers can share exactly the same mistaken interpretation.
+    for row in rows {
+      let fallX = if laneX == 0 { row.fallA } else { row.fallB }
+      let fallY = if laneY == 0 { row.fallA } else { row.fallB }
+      if row.anchor == -2 && ((left && fallX) || (right && fallY)) {
+        return Boundary { idx: row.idx }
       }
     }
     let branch = if left { 0 } else { 1 }

@@ -23,7 +23,7 @@ def step(rule, a0, a1, b0, b1):
     return value*p["gain"]
 
 
-def decide(rules, traces, anchors):
+def decide(rules, traces, anchors, samples):
     if len(anchors) < 2:
         return {"Insufficient":{}}
     live = [i for i in (0,1) if "Abstain" not in rules[i] and
@@ -34,27 +34,84 @@ def decide(rules, traces, anchors):
         for idx,(a,b) in enumerate(zip(*traces),1):
             if a != b:
                 return {"Ask":{"idx":idx}}
+    lanes={next(iter(rules[i].values()))["lane"] for i in live}
+    for idx,(prev,now) in enumerate(zip(samples,samples[1:]),1):
+        if str(idx) not in anchors and any(now[k]<prev[k] for k in lanes):
+            return {"Boundary":{"idx":idx}}
     return {"Published":{"branch":live[0]}}
 
 
-def execute(store, rules, traces, anchors):
-    decision = decide(rules,traces,anchors)
+def execute(store, rules, traces, anchors, samples):
+    import hashlib
+    import json
+    import os
+    import socket
+    from store import serve, encoded
+
+    decision = decide(rules,traces,anchors,samples)
     if "Published" not in decision:
         return decision
     branch = decision["Published"]["branch"]
-    def call(tool,n):
-        return store.request({"op":"call","tool":tool,"args":[branch],"key":store.job+":py"+str(n)})
-    # Stable keys let a process rerun this sequence after death, including after publication.
-    completed = []
-    try:
-        for n,kind in enumerate(("series","lineage")):
-            call("stage_"+kind,n)
-            completed.append((n,kind))
-    except Denied:
-        for n,kind in reversed(completed):
-            call("undo_"+kind,n+3)
-        return {"RolledBack":{}}
-    call("publish",2)
+    audit = store.path.parent/store.job/"python-events.jsonl"
+
+    def record(event):
+        previous="0"*64
+        if audit.exists():
+            for line in audit.read_text().splitlines():
+                entry=json.loads(line)
+                if previous != entry["prev"] or hashlib.sha256(encoded([previous,entry["event"]]).encode()).hexdigest()!=entry["hash"]:
+                    raise ValueError("cadeia Python alterada")
+                previous=entry["hash"]
+        head=hashlib.sha256(encoded([previous,event]).encode()).hexdigest()
+        with audit.open("a") as f:
+            f.write(encoded({"prev":previous,"hash":head,"event":event})+"\n")
+            f.flush()
+            os.fsync(f.fileno())
+
+    with serve(store) as addr:
+        port=int(addr.rsplit(":",1)[1])
+        def wire(message):
+            with socket.create_connection(("127.0.0.1",port),timeout=2) as sock:
+                sock.sendall((encoded(message)+"\n").encode())
+                data=sock.makefile("rb").readline(65536)
+                return json.loads(data) if data else {}
+
+        def call(tool,n):
+            key=store.job+":py"+str(n)
+            message={"op":"call","tool":tool,"key":key,"args":[branch]}
+            record(["intent",tool,key,branch])
+            try: reply=wire(message)
+            except OSError: reply={}
+            if reply.get("ok") is False:
+                raise Denied(reply["error"])
+            if not reply.get("ok"):
+                for _ in range(2):
+                    try: status=wire({"op":"status","tool":tool,"key":key}).get("status")
+                    except OSError: status="unknown"
+                    record(["status",tool,key,status])
+                    if status=="done": break
+                    if status=="not_applied": raise Denied("efeito ausente")
+                else: raise TimeoutError("resultado indeterminado")
+            record(["confirmed",tool,key])
+
+        completed=[]
+        try:
+            for n,kind in enumerate(("series","lineage")):
+                call("stage_"+kind,n)
+                completed.append((n,kind))
+        except Denied:
+            try:
+                for n,kind in reversed(completed):
+                    call("undo_"+kind,n)
+                if wire({"op":"call","tool":"clean","args":[]}).get("value") is True:
+                    return {"RolledBack":{}}
+            except (Denied,OSError):
+                pass
+            return {"PendingReview":{}}
+        except TimeoutError:
+            return {"PendingReview":{}}
+        try: call("publish",2)
+        except TimeoutError: return {"PendingReview":{}}
     return decision
 
 

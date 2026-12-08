@@ -95,6 +95,12 @@ class Store:
                 return {"ok": True, "value": count == 0}
             if op not in ("call", "status") or not isinstance(key, str) or not key.startswith(self.job + ":"):
                 raise Denied("chave fora da execução")
+            if tool in ("undo_series","undo_lineage"):
+                # Legacy ARX reuses the operation key on its inverse. Verify that exact preimage.
+                original=db.execute("SELECT tool,args FROM receipts WHERE key=? AND job=?",(key,self.job)).fetchone()
+                if not original or original["tool"] != "stage_"+tool[5:] or (op=="call" and original["args"]!=encoded(args)):
+                    raise Denied("compensação sem pré-imagem")
+                key += "/undo"
             seen = db.execute("SELECT * FROM receipts WHERE key=?", (key,)).fetchone()
             if op == "status":
                 return {"status": "done" if seen and seen["tool"] == tool else "not_applied", "value": None}
@@ -123,7 +129,8 @@ class Store:
                     value = (bundle["traces"][branch] if kind == "series" else
                              {"job": self.job, "bundle": job["hash"], "branch":branch,
                               "recipe":bundle["rules"][branch], "source":bundle["source"],
-                              "witnesses":bundle["anchors"], "parent":current})
+                              "witnesses":bundle["anchors"], "parent":current, "parent_job":bundle.get("parent_job"),
+                              "parent_hash":bundle.get("parent_hash")})
                     db.execute("INSERT INTO stage VALUES(?,?,?,?)", (self.job,kind,branch,encoded(value)))
                 elif tool == "publish":
                     parts = dict(db.execute("SELECT kind,value FROM stage WHERE job=? AND branch=?", (self.job,branch)))
