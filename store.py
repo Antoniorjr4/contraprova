@@ -75,6 +75,34 @@ class Denied(ValueError):
     pass
 
 
+class Inspection:
+    """One job-scoped readonly snapshot, consistent across both Inspector tool calls."""
+
+    def __init__(self, path, job):
+        uri = Path(path).resolve().as_uri() + "?mode=ro"
+        db = sqlite3.connect(uri, uri=True, timeout=15)
+        try:
+            self.catalog, self.visible, self.pieces = db.execute(
+                """SELECT version,
+                          coalesce((SELECT version FROM releases WHERE job = ?), 0),
+                          (SELECT count(*) FROM stage WHERE job = ?)
+                   FROM catalog WHERE id = 1""", (job, job)
+            ).fetchone()
+        finally:
+            db.close()
+
+    def fault(self, tool, name):
+        return False
+
+    def request(self, req):
+        if req["op"] == "state":
+            return {"ok": True, "value": {"version": self.catalog}}
+        values = {"visible_version": self.visible, "remaining": self.pieces}
+        if req["op"] == "call" and req.get("tool") in values and not req.get("args"):
+            return {"ok": True, "value": values[req["tool"]]}
+        raise Denied("inspetor admite apenas leitura")
+
+
 class Store:
     def __init__(self, path, job):
         self.path, self.job = Path(path), job
@@ -155,7 +183,7 @@ def serve(store):
                 tool = req.get("tool", "")
                 if req["op"] == "call" and store.fault(tool,"refuse"):
                     raise Denied("falha injetada antes da operação")
-                if req["op"] == "status" and store.fault(tool,"unknown"):
+                if req["op"] == "status" and (store.fault(tool,"unknown") or store.fault(tool,"unknown_again")):
                     out = {"status":"unknown"}
                 else:
                     out = store.request(req)

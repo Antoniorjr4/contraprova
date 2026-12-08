@@ -1,0 +1,28 @@
+test_agreeing_errors_at_unwitnessed_drop (test_pipeline.Pipeline.test_agreeing_errors_at_unwitnessed_drop) ... ok
+test_altered_journal_detected (test_pipeline.Pipeline.test_altered_journal_detected) ... ok
+test_atomic_inspection_readonly (test_pipeline.Pipeline.test_atomic_inspection_readonly) ... ok
+test_conflicting_witness (test_pipeline.Pipeline.test_conflicting_witness) ... ok
+test_epoch_revocation (test_pipeline.Pipeline.test_epoch_revocation) ... ok
+test_exhausted_live_reader_budget (test_pipeline.Pipeline.test_exhausted_live_reader_budget) ... ok
+test_failed_compensation_has_no_visible_release (test_pipeline.Pipeline.test_failed_compensation_has_no_visible_release) ... ok
+test_indeterminate_reply_transferred (test_pipeline.Pipeline.test_indeterminate_reply_transferred) ... ok
+test_invalid_proposal_declined (test_pipeline.Pipeline.test_invalid_proposal_declined) ... ok
+test_lost_reply_reconciled_both_engines (test_pipeline.Pipeline.test_lost_reply_reconciled_both_engines) ... ok
+test_out_of_scope_key (test_pipeline.Pipeline.test_out_of_scope_key) ... ok
+test_python_restart_after_durable_publication (test_pipeline.Pipeline.test_python_restart_after_durable_publication) ... ok
+test_question_then_measured_answer (test_pipeline.Pipeline.test_question_then_measured_answer) ... ok
+test_rollback_and_reverse_probe_both_engines (test_pipeline.Pipeline.test_rollback_and_reverse_probe_both_engines) ... ok
+test_shared_error_without_drop_survives (test_pipeline.Pipeline.test_shared_error_without_drop_survives) ... ok
+test_sigkill_at_wal_boundaries (test_pipeline.Pipeline.test_sigkill_at_wal_boundaries) ... ok
+test_sparse_evidence (test_pipeline.Pipeline.test_sparse_evidence) ... ok
+test_stale_concurrent_publishers (test_pipeline.Pipeline.test_stale_concurrent_publishers) ... ok
+test_static_mutations (test_pipeline.Pipeline.test_static_mutations) ... ok
+test_tampered_input_and_artifact (test_pipeline.Pipeline.test_tampered_input_and_artifact) ... ok
+test_audit_covers_moduli_and_gains (test_probes.Symbolic.test_audit_covers_moduli_and_gains) ... ok
+test_audit_finds_omitted_lane_before_publication (test_probes.Symbolic.test_audit_finds_omitted_lane_before_publication) ... ok
+test_calculated_minimum_matches_exhaustive_search (test_probes.Symbolic.test_calculated_minimum_matches_exhaustive_search) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 12.293s
+
+OK

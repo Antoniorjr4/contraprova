@@ -1,5 +1,6 @@
 """Command line for semantic reconstruction of bounded integer telemetry batches."""
 import argparse
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -10,7 +11,7 @@ import time
 import uuid
 
 import reference
-from store import Store, connect, digest, encoded, export, initialize, register, serve, tx, version
+from store import Inspection, Store, connect, digest, encoded, export, initialize, register, serve, tx, version
 
 ROOT = Path(__file__).resolve().parent
 PROGRAM = ROOT / "ath"
@@ -162,6 +163,15 @@ def prepare(root, data, engine="ath", port=18381, replay=None, scripts=None, job
 def execute(root,job,resume=False,kill=None):
     root=Path(root).resolve()
     require(len(job)==32 and all(c in "0123456789abcdef" for c in job),"ID inválido")
+    work=root/job
+    with (work/"execution.lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        if (work/"result.json").exists():
+            return load(work/"result.json")
+        return execute_locked(root,job,resume,kill)
+
+
+def execute_locked(root,job,resume,kill):
     work,db=root/job,root/"catalog.sqlite"
     with connect(db) as connection:
         row=connection.execute("SELECT bundle,hash FROM jobs WHERE id=?",(job,)).fetchone()
@@ -235,6 +245,15 @@ def main():
         g.add_argument("--replay",type=Path)
     for name in ("commit","resume"):
         sub.add_parser(name).add_argument("job")
+    q=sub.add_parser("probe",help="gerar um ensaio discriminante com Z3 e confirmar no ARX")
+    q.add_argument("job");q.add_argument("--against",type=Path)
+    q.add_argument("--max-reading",type=int,default=LIMIT);q.add_argument("--monotone",action="store_true")
+    q.add_argument("--out",type=Path,required=True)
+    q=sub.add_parser("audit",help="buscar outra receita compatível que mudaria o lote")
+    q.add_argument("job")
+    q.add_argument("--branch",type=int,choices=(0,1))
+    q.add_argument("--out",type=Path,required=True)
+    sub.add_parser("inspect").add_argument("job")
     w=sub.add_parser("witness")
     w.add_argument("job")
     w.add_argument("interval",type=int)
@@ -247,6 +266,21 @@ def main():
         job=prepare(args.state,load(args.input),args.engine,args.local_port,args.replay,load(args.script) if args.script else None)
         print("job "+job,file=sys.stderr,flush=True)
         value=execute(args.state,job) if args.cmd=="run" else {"prepared":job}
+    elif args.cmd=="probe":
+        try: from probe import distinguish; import z3
+        except ImportError as err: raise ValueError("instale requirements-probe.txt para usar probe") from err
+        value=distinguish(args.state,args.job,load(args.against) if args.against else None,args.max_reading,args.monotone,args.out)
+    elif args.cmd=="audit":
+        try: from probe import audit; import z3
+        except ImportError as err: raise ValueError("instale requirements-probe.txt para usar audit") from err
+        value=audit(args.state,args.job,args.branch,args.out)
+    elif args.cmd=="inspect":
+        job=args.job
+        require(len(job)==32 and all(c in "0123456789abcdef" for c in job),"ID inválido")
+        work=args.state.resolve()/job
+        require(work.is_dir(),"trabalho ausente")
+        with serve(Inspection(args.state/"catalog.sqlite",job)) as addr:
+            value=invoke(work,"inspect","inspection-"+uuid.uuid4().hex,[],["--host",addr,"--trusted",work/"world.json"])
     elif args.cmd=="witness":
         value=testify(args.state,args.job,args.interval,args.value)
     elif args.cmd in ("commit","resume"):

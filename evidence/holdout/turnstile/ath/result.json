@@ -1,0 +1,20 @@
+{
+  "job": "bc5feb4a0cf643808b2800928fa013d1",
+  "verdict": {
+    "Contradiction": {}
+  },
+  "engine": "ath",
+  "input_mode": "live",
+  "rules": [
+    {
+      "Abstain": {}
+    },
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    }
+  ],
+  "curate_s": 0.016380703000322683
+}

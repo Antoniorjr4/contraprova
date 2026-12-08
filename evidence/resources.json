@@ -1,0 +1,132 @@
+[
+  {
+    "round": 1,
+    "engine": "ath",
+    "wall_s": 1.9256309430002148,
+    "runner_cpu_s": 0.14854799999999999,
+    "model_cpu_s": 6.1200000000000045,
+    "model_rss_kib": 651964,
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    }
+  },
+  {
+    "round": 1,
+    "engine": "python",
+    "wall_s": 1.7207593679995625,
+    "runner_cpu_s": 0.06471299999999999,
+    "model_cpu_s": 5.789999999999992,
+    "model_rss_kib": 651964,
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    }
+  },
+  {
+    "round": 2,
+    "engine": "python",
+    "wall_s": 1.7009676419993411,
+    "runner_cpu_s": 0.06070199999999998,
+    "model_cpu_s": 5.719999999999999,
+    "model_rss_kib": 651968,
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    }
+  },
+  {
+    "round": 2,
+    "engine": "ath",
+    "wall_s": 1.836502386000575,
+    "runner_cpu_s": 0.13056800000000002,
+    "model_cpu_s": 5.900000000000006,
+    "model_rss_kib": 651972,
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    }
+  },
+  {
+    "round": 3,
+    "engine": "ath",
+    "wall_s": 1.7706102439997267,
+    "runner_cpu_s": 0.12208800000000003,
+    "model_cpu_s": 5.689999999999998,
+    "model_rss_kib": 649664,
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    }
+  },
+  {
+    "round": 3,
+    "engine": "python",
+    "wall_s": 1.7433387789997141,
+    "runner_cpu_s": 0.07711299999999999,
+    "model_cpu_s": 5.759999999999991,
+    "model_rss_kib": 649664,
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    }
+  },
+  {
+    "round": 4,
+    "engine": "python",
+    "wall_s": 1.7230469619998985,
+    "runner_cpu_s": 0.06126900000000002,
+    "model_cpu_s": 5.710000000000008,
+    "model_rss_kib": 649672,
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    }
+  },
+  {
+    "round": 4,
+    "engine": "ath",
+    "wall_s": 1.7244165050005904,
+    "runner_cpu_s": 0.12415599999999993,
+    "model_cpu_s": 5.579999999999984,
+    "model_rss_kib": 649672,
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    }
+  },
+  {
+    "round": 5,
+    "engine": "ath",
+    "wall_s": 1.7702013409998472,
+    "runner_cpu_s": 0.12640000000000007,
+    "model_cpu_s": 5.720000000000027,
+    "model_rss_kib": 649672,
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    }
+  },
+  {
+    "round": 5,
+    "engine": "python",
+    "wall_s": 1.7124943880007777,
+    "runner_cpu_s": 0.05998799999999993,
+    "model_cpu_s": 5.699999999999989,
+    "model_rss_kib": 649672,
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    }
+  }
+]

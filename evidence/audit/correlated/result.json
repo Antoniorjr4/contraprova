@@ -1,0 +1,41 @@
+{
+  "program": "aaca8d1b7b3b241fa02a1211797306e9c9ec7353aa4e7a75132edf0e6599cc7e",
+  "source": "d66cd6bee67aba2295ec7030edb2a9c32aab8bc8b0c475474af5f6890c0e3672",
+  "branch": 0,
+  "expected": [
+    4,
+    3,
+    5
+  ],
+  "queries": [
+    {
+      "query": "Interval-0.smt2",
+      "result": "unsat"
+    },
+    {
+      "query": "Interval-1.smt2",
+      "result": "unsat"
+    },
+    {
+      "query": "Restart-0.smt2",
+      "result": "unsat"
+    },
+    {
+      "query": "Restart-1.smt2",
+      "result": "sat"
+    }
+  ],
+  "relation": "underdetermined",
+  "alternative": {
+    "Restart": {
+      "lane": 1,
+      "gain": 1
+    }
+  },
+  "series": [
+    4,
+    3,
+    8
+  ],
+  "interval": 3
+}

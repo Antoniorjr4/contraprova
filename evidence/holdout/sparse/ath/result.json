@@ -1,0 +1,20 @@
+{
+  "job": "cbad13be709b46028c9611a2bd220580",
+  "verdict": {
+    "Insufficient": {}
+  },
+  "engine": "ath",
+  "input_mode": "live",
+  "rules": [
+    {
+      "Abstain": {}
+    },
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    }
+  ],
+  "curate_s": 0.01555327100049908
+}

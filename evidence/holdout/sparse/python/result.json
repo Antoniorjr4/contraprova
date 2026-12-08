@@ -1,0 +1,20 @@
+{
+  "job": "da288095a3c2429ba55df563439003e8",
+  "verdict": {
+    "Insufficient": {}
+  },
+  "engine": "python",
+  "input_mode": "live",
+  "rules": [
+    {
+      "Abstain": {}
+    },
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    }
+  ],
+  "curate_s": 1.1045999599446077e-05
+}

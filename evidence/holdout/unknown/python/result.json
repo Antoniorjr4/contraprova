@@ -1,0 +1,26 @@
+{
+  "job": "8116f7c49ed646fa99aeb3825ce6215a",
+  "verdict": {
+    "Published": {
+      "branch": 0
+    }
+  },
+  "engine": "python",
+  "input_mode": "live",
+  "rules": [
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    },
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    }
+  ],
+  "version": 1,
+  "curate_s": 0.016105672000776394
+}

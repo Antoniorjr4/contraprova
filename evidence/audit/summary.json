@@ -1,0 +1,26 @@
+[
+  {
+    "case": "unknown",
+    "published_correct": true,
+    "relation": "identified_on_batch",
+    "interval": null
+  },
+  {
+    "case": "aliased",
+    "published_correct": true,
+    "relation": "underdetermined",
+    "interval": 3
+  },
+  {
+    "case": "correlated",
+    "published_correct": false,
+    "relation": "underdetermined",
+    "interval": 3
+  },
+  {
+    "case": "linux",
+    "published_correct": true,
+    "relation": "identified_on_batch",
+    "interval": null
+  }
+]

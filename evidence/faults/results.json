@@ -1,0 +1,111 @@
+[
+  {
+    "case": "lineage-refused",
+    "kill": null,
+    "injections": [
+      [
+        "stage_lineage",
+        "refuse"
+      ]
+    ],
+    "verdict": {
+      "RolledBack": {}
+    },
+    "read_only_agent": {
+      "NoVisibleEffect": {}
+    },
+    "visible": 0,
+    "private_pieces": 0
+  },
+  {
+    "case": "inverse-refused",
+    "kill": null,
+    "injections": [
+      [
+        "stage_lineage",
+        "refuse"
+      ],
+      [
+        "undo_series",
+        "refuse"
+      ]
+    ],
+    "verdict": {
+      "PendingReview": {}
+    },
+    "read_only_agent": {
+      "PrivateResidue": {
+        "pieces": 1
+      }
+    },
+    "visible": 0,
+    "private_pieces": 1
+  },
+  {
+    "case": "lost-confirmation",
+    "kill": null,
+    "injections": [
+      [
+        "publish",
+        "drop"
+      ]
+    ],
+    "verdict": {
+      "Published": {
+        "branch": 0
+      }
+    },
+    "read_only_agent": {
+      "Visible": {
+        "version": 1
+      }
+    },
+    "visible": 1,
+    "private_pieces": 0
+  },
+  {
+    "case": "inconclusive",
+    "kill": null,
+    "injections": [
+      [
+        "publish",
+        "drop"
+      ],
+      [
+        "publish",
+        "unknown"
+      ],
+      [
+        "publish",
+        "unknown_again"
+      ]
+    ],
+    "verdict": {
+      "PendingReview": {}
+    },
+    "read_only_agent": {
+      "Visible": {
+        "version": 1
+      }
+    },
+    "visible": 1,
+    "private_pieces": 0
+  },
+  {
+    "case": "crash-after-effect",
+    "kill": "confirmed:3",
+    "injections": [],
+    "verdict": {
+      "Published": {
+        "branch": 0
+      }
+    },
+    "read_only_agent": {
+      "Visible": {
+        "version": 1
+      }
+    },
+    "visible": 1,
+    "private_pieces": 0
+  }
+]

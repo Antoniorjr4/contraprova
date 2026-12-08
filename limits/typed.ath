@@ -1,0 +1,13 @@
+module evidence.typed
+type Outcome = | Done | Review
+tool store(c: Cap[Write], k: own IdemKey) -> Unit
+  ! { Write } irrevocable provider queryable latency 1.0
+agent Writer(c: Cap[Write], keys: Cap[IdemKey.Mint]) budget [tok <= 0, usd <= 0.0, wall <= 10.0] {
+  on run() -> Outcome ! { Write, TimeoutUnknown } {
+    commit store(c, keys.mint())
+    Done
+  }
+  handle timeout_unknown(p: own Pending[_]) -> Outcome {
+    reconcile p fuel 2 else { transfer p; Review }
+  }
+}

@@ -1,0 +1,17 @@
+module contraprova.inspection
+
+type Finding = | Visible { version: Int } | PrivateResidue { pieces: Int } | NoVisibleEffect
+tool visible_version(c: Cap[Inspect]) -> Int[0..1000000000] ! { Inspect } reversible latency 1.0
+tool remaining(c: Cap[Inspect]) -> Int[0..2] ! { Inspect } reversible latency 1.0
+
+-- Inspect a transferred obligation through a fresh connection scoped to its job.
+-- This agent has no publication capability and never resends a write.
+agent Inspector(c: Cap[Inspect]) budget [tok <= 0, usd <= 0.0, wall <= 5.0] {
+  on reconcile_job() -> Finding ! { Inspect } {
+    let v = visible_version(c)
+    if v > 0 { return Visible { version: v } }
+    let n = remaining(c)
+    if n > 0 { return PrivateResidue { pieces: n } }
+    NoVisibleEffect
+  }
+}

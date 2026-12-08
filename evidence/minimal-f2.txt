@@ -1,0 +1,26 @@
+$ athc check limits/textual.ath
+✓ E0 estrutura       2 definições, todas resolvidas
+✓ E1 multiplicidade  1 chave(s) IdemKey e as obrigações Pending consumidas exatamente uma vez
+✓ E2 efeitos         {TimeoutUnknown, Write} cobertos por capacidades e linhas de efeito
+✓ E2 sagas           0 saga(s); compensações: nenhuma; irrevogáveis só via commit, fora de atomic
+                     TimeoutUnknown tratado; reconciliação fora do contrato Δ: ≤ 6,0 s por chave
+✓ E3 fluxo           0 de integridade e 0 de confidencialidade satisfeitas, inclusive sob pc
+✓ E5 refinamentos    0 obrigação(ões) provadas por literal, campo refinado ou saída tipada
+✓ E6 orçamento       Writer.run: pior caminho 0 tok · US$ 0,00 · 1,0 s
+                     ≤ [0 tok · US$ 0,00 · 10,0 s]
+                     caminho: store 1,0
+✓ Codex              2 objetos BLAKE3, raiz #3dcf4cc95e69
+✓ fluxo `Writer.on run`: certificado
+$ athc check limits/typed.ath
+✓ E0 estrutura       3 definições, todas resolvidas
+✓ E1 multiplicidade  1 chave(s) IdemKey e as obrigações Pending consumidas exatamente uma vez
+✓ E2 efeitos         {TimeoutUnknown, Write} cobertos por capacidades e linhas de efeito
+✓ E2 sagas           0 saga(s); compensações: nenhuma; irrevogáveis só via commit, fora de atomic
+                     TimeoutUnknown tratado; reconciliação fora do contrato Δ: ≤ 6,0 s por chave
+✓ E3 fluxo           0 de integridade e 0 de confidencialidade satisfeitas, inclusive sob pc
+✓ E5 refinamentos    0 obrigação(ões) provadas por literal, campo refinado ou saída tipada
+✓ E6 orçamento       Writer.run: pior caminho 0 tok · US$ 0,00 · 1,0 s
+                     ≤ [0 tok · US$ 0,00 · 10,0 s]
+                     caminho: store 1,0
+✓ Codex              3 objetos BLAKE3, raiz #77bedb9cd69e
+! fluxo `Writer.on run`: não certificado (tratador de `TimeoutUnknown` fora da forma de F₂ (`reconcile p fuel n else { transfer p; "…" }`))

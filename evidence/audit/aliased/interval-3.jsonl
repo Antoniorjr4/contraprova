@@ -1,0 +1,2 @@
+{"detail":{"agent":"Transducer","args":[{"Restart":{"gain":1,"lane":1}},9,18,21,27],"event":"step","grants":{}},"hash":"3c516a584334c27bd7bfe14f38d6c8cbe4b9f4d912e34e4837303cea5563a3f0","kind":"start","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":0,"t":0.0}
+{"detail":{"aborted_by_handler":false,"result":6,"spent":{"tok":0,"usd":0.0,"wall":0.0}},"hash":"1c1317dd1ac1d9db8e0dea9d279279e538fff839df99ec4697c0e74479ebe661","kind":"end","prev":"3c516a584334c27bd7bfe14f38d6c8cbe4b9f4d912e34e4837303cea5563a3f0","seq":1,"t":0.0}

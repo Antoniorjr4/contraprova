@@ -1,0 +1,23 @@
+{
+  "job": "33db6767689649e1a90c4fcb2ddf73eb",
+  "verdict": {
+    "Contradiction": {}
+  },
+  "engine": "python",
+  "input_mode": "live",
+  "rules": [
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    },
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    }
+  ],
+  "curate_s": 1.3920999663241673e-05
+}

@@ -12,6 +12,17 @@ $ athc check ath/curate.ath
                      6 laço(s)/quantificador(es) delimitado(s): β(laço) ⪯ teto · β(corpo), aninhados por multiplicação
 ✓ Codex              9 objetos BLAKE3, raiz #695c336179e8
 ! fluxo `Curator.on decide`: não certificado (tratador de `TimeoutUnknown` fora da forma de F₂ (`reconcile p fuel n else { transfer p; "…" }`))
+$ athc check ath/inspect.ath
+✓ E0 estrutura       4 definições, todas resolvidas
+✓ E1 multiplicidade  0 chave(s) IdemKey e as obrigações Pending consumidas exatamente uma vez
+✓ E2 efeitos         {Inspect} cobertos por capacidades e linhas de efeito
+✓ E3 fluxo           0 de integridade e 0 de confidencialidade satisfeitas, inclusive sob pc
+✓ E5 refinamentos    0 obrigação(ões) provadas por literal, campo refinado ou saída tipada
+✓ E6 orçamento       Inspector.reconcile_job: pior caminho 0 tok · US$ 0,00 · 2,0 s
+                     ≤ [0 tok · US$ 0,00 · 5,0 s]
+                     caminho: visible_version 1,0 → remaining 1,0
+✓ Codex              4 objetos BLAKE3, raiz #0713eaaf04a3
+✓ fluxo `Inspector.on reconcile_job`: certificado
 $ athc check ath/synthesize.ath
 ✓ E0 estrutura       4 definições, todas resolvidas
 ✓ E1 multiplicidade  0 chave(s) IdemKey e as obrigações Pending consumidas exatamente uma vez

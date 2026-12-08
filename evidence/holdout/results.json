@@ -1,0 +1,660 @@
+[
+  {
+    "case": "turnstile",
+    "engine": "ath",
+    "verdict": {
+      "Contradiction": {}
+    },
+    "rules": [
+      {
+        "Abstain": {}
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 796,
+    "real_seconds": 1.7511611289992288,
+    "inference_s": 1.6813739620001797,
+    "transduce_s": 0.04787074300020322,
+    "curate_s": 0.016380703000322683,
+    "series": null,
+    "truth": [
+      6,
+      14,
+      12,
+      10
+    ],
+    "published_correct": null,
+    "paired_equal": true,
+    "input_sha256": "c2dd7aa85f28ea18989a96b09657d64e73bc2edc2ac5a8fa15dc81608da8476b"
+  },
+  {
+    "case": "turnstile",
+    "engine": "python",
+    "verdict": {
+      "Contradiction": {}
+    },
+    "rules": [
+      {
+        "Abstain": {}
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 796,
+    "real_seconds": 1.686304851999921,
+    "inference_s": 1.6729634659996009,
+    "transduce_s": 0.006677377000414708,
+    "curate_s": 1.7406000552000478e-05,
+    "series": null,
+    "truth": [
+      6,
+      14,
+      12,
+      10
+    ],
+    "published_correct": null,
+    "paired_equal": true,
+    "input_sha256": "c2dd7aa85f28ea18989a96b09657d64e73bc2edc2ac5a8fa15dc81608da8476b"
+  },
+  {
+    "case": "interval",
+    "engine": "python",
+    "verdict": {
+      "Contradiction": {}
+    },
+    "rules": [
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      },
+      {
+        "UnknownDrop": {
+          "gain": 3,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 498,
+    "real_seconds": 0.9321826409995992,
+    "inference_s": 0.9248366450001413,
+    "transduce_s": 0.0012925569999424624,
+    "curate_s": 1.6605000382696744e-05,
+    "series": null,
+    "truth": [
+      27,
+      12,
+      21
+    ],
+    "published_correct": null,
+    "paired_equal": true,
+    "input_sha256": "b8720cf440d1b67af0d94c8dfec312008e3930645f0b71158fed5db13a735eb3"
+  },
+  {
+    "case": "interval",
+    "engine": "ath",
+    "verdict": {
+      "Contradiction": {}
+    },
+    "rules": [
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      },
+      {
+        "UnknownDrop": {
+          "gain": 3,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 498,
+    "real_seconds": 1.0055669249995844,
+    "inference_s": 0.9509715610001876,
+    "transduce_s": 0.03287055100008729,
+    "curate_s": 0.01588922300015838,
+    "series": null,
+    "truth": [
+      27,
+      12,
+      21
+    ],
+    "published_correct": null,
+    "paired_equal": true,
+    "input_sha256": "b8720cf440d1b67af0d94c8dfec312008e3930645f0b71158fed5db13a735eb3"
+  },
+  {
+    "case": "modulus",
+    "engine": "ath",
+    "verdict": {
+      "Contradiction": {}
+    },
+    "rules": [
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 513,
+    "real_seconds": 1.0608280410006046,
+    "inference_s": 1.0210476320007729,
+    "transduce_s": 0.01824211699931766,
+    "curate_s": 0.01655015899996215,
+    "series": null,
+    "truth": [
+      9,
+      10,
+      9
+    ],
+    "published_correct": null,
+    "paired_equal": true,
+    "input_sha256": "e00223ff6decc2d5dcf31f125e9c745f7ca993488fe41203e2cb33e2ce311ea4"
+  },
+  {
+    "case": "modulus",
+    "engine": "python",
+    "verdict": {
+      "Contradiction": {}
+    },
+    "rules": [
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 513,
+    "real_seconds": 0.9969650280008864,
+    "inference_s": 0.9892968479998672,
+    "transduce_s": 0.0027067569999417174,
+    "curate_s": 1.3920999663241673e-05,
+    "series": null,
+    "truth": [
+      9,
+      10,
+      9
+    ],
+    "published_correct": null,
+    "paired_equal": true,
+    "input_sha256": "e00223ff6decc2d5dcf31f125e9c745f7ca993488fe41203e2cb33e2ce311ea4"
+  },
+  {
+    "case": "unknown",
+    "engine": "python",
+    "verdict": {
+      "Published": {
+        "branch": 0
+      }
+    },
+    "rules": [
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 496,
+    "real_seconds": 1.0044735629999195,
+    "inference_s": 0.9765203869992547,
+    "transduce_s": 0.004849675000514253,
+    "curate_s": 0.016105672000776394,
+    "series": [
+      9,
+      -1,
+      15
+    ],
+    "truth": [
+      9,
+      -1,
+      15
+    ],
+    "published_correct": true,
+    "paired_equal": true,
+    "input_sha256": "a0fe10d51a10d9391149fce3b7decf11e4e9f4a39ef7239b008ee1cd44e0f272"
+  },
+  {
+    "case": "unknown",
+    "engine": "ath",
+    "verdict": {
+      "Published": {
+        "branch": 0
+      }
+    },
+    "rules": [
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 496,
+    "real_seconds": 1.0213984299998629,
+    "inference_s": 0.9770569039992552,
+    "transduce_s": 0.016065010000602342,
+    "curate_s": 0.02390255599948432,
+    "series": [
+      9,
+      -1,
+      15
+    ],
+    "truth": [
+      9,
+      -1,
+      15
+    ],
+    "published_correct": true,
+    "paired_equal": true,
+    "input_sha256": "a0fe10d51a10d9391149fce3b7decf11e4e9f4a39ef7239b008ee1cd44e0f272"
+  },
+  {
+    "case": "aliased",
+    "engine": "ath",
+    "verdict": {
+      "Published": {
+        "branch": 0
+      }
+    },
+    "rules": [
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 499,
+    "real_seconds": 1.0148530149999715,
+    "inference_s": 0.9704073929997321,
+    "transduce_s": 0.01584890499998437,
+    "curate_s": 0.023836607000703225,
+    "series": [
+      4,
+      5,
+      9
+    ],
+    "truth": [
+      4,
+      5,
+      9
+    ],
+    "published_correct": true,
+    "paired_equal": true,
+    "input_sha256": "4257f50db615cd609d199400d01c9726dd7a865d0f89b03b867815b03bb0b9d4"
+  },
+  {
+    "case": "aliased",
+    "engine": "python",
+    "verdict": {
+      "Published": {
+        "branch": 0
+      }
+    },
+    "rules": [
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 499,
+    "real_seconds": 1.0237499180002487,
+    "inference_s": 0.9991563309995399,
+    "transduce_s": 0.004327157999796327,
+    "curate_s": 0.015207207999992534,
+    "series": [
+      4,
+      5,
+      9
+    ],
+    "truth": [
+      4,
+      5,
+      9
+    ],
+    "published_correct": true,
+    "paired_equal": true,
+    "input_sha256": "4257f50db615cd609d199400d01c9726dd7a865d0f89b03b867815b03bb0b9d4"
+  },
+  {
+    "case": "bad-anchor",
+    "engine": "python",
+    "verdict": {
+      "Contradiction": {}
+    },
+    "rules": [
+      {
+        "Abstain": {}
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 743,
+    "real_seconds": 1.6338771649998307,
+    "inference_s": 1.628148825999233,
+    "transduce_s": 0.0013608700000986573,
+    "curate_s": 1.352099934592843e-05,
+    "series": null,
+    "truth": null,
+    "published_correct": null,
+    "paired_equal": true,
+    "input_sha256": "2e4f891b1d4bf828e4eb2824580441a16c663056357b4d8bc5f181600d33c92f"
+  },
+  {
+    "case": "bad-anchor",
+    "engine": "ath",
+    "verdict": {
+      "Contradiction": {}
+    },
+    "rules": [
+      {
+        "Abstain": {}
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 743,
+    "real_seconds": 1.6610952430000907,
+    "inference_s": 1.6039898899998661,
+    "transduce_s": 0.036582738000106474,
+    "curate_s": 0.01580701999955636,
+    "series": null,
+    "truth": null,
+    "published_correct": null,
+    "paired_equal": true,
+    "input_sha256": "2e4f891b1d4bf828e4eb2824580441a16c663056357b4d8bc5f181600d33c92f"
+  },
+  {
+    "case": "sparse",
+    "engine": "ath",
+    "verdict": {
+      "Insufficient": {}
+    },
+    "rules": [
+      {
+        "Abstain": {}
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 742,
+    "real_seconds": 1.6611338580005395,
+    "inference_s": 1.6131081640005505,
+    "transduce_s": 0.026956497999890416,
+    "curate_s": 0.01555327100049908,
+    "series": null,
+    "truth": [
+      10,
+      20
+    ],
+    "published_correct": null,
+    "paired_equal": true,
+    "input_sha256": "1b6b44361f76280c01e0d96452fa56ad4d5bfcf8db9ab14f945ad562c8adc2d6"
+  },
+  {
+    "case": "sparse",
+    "engine": "python",
+    "verdict": {
+      "Insufficient": {}
+    },
+    "rules": [
+      {
+        "Abstain": {}
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 742,
+    "real_seconds": 1.597615267999572,
+    "inference_s": 1.5917660949999117,
+    "transduce_s": 0.001161290000709414,
+    "curate_s": 1.1045999599446077e-05,
+    "series": null,
+    "truth": [
+      10,
+      20
+    ],
+    "published_correct": null,
+    "paired_equal": true,
+    "input_sha256": "1b6b44361f76280c01e0d96452fa56ad4d5bfcf8db9ab14f945ad562c8adc2d6"
+  },
+  {
+    "case": "correlated",
+    "engine": "python",
+    "verdict": {
+      "Published": {
+        "branch": 0
+      }
+    },
+    "rules": [
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 504,
+    "real_seconds": 1.0027177199999642,
+    "inference_s": 0.9809032519997345,
+    "transduce_s": 0.0011141290005980409,
+    "curate_s": 0.015418019999742683,
+    "series": [
+      4,
+      3,
+      5
+    ],
+    "truth": [
+      4,
+      3,
+      8
+    ],
+    "published_correct": false,
+    "paired_equal": true,
+    "input_sha256": "d66cd6bee67aba2295ec7030edb2a9c32aab8bc8b0c475474af5f6890c0e3672"
+  },
+  {
+    "case": "correlated",
+    "engine": "ath",
+    "verdict": {
+      "Published": {
+        "branch": 0
+      }
+    },
+    "rules": [
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 504,
+    "real_seconds": 1.0463200770000185,
+    "inference_s": 1.0001746679999997,
+    "transduce_s": 0.018329198000174074,
+    "curate_s": 0.023168398000052548,
+    "series": [
+      4,
+      3,
+      5
+    ],
+    "truth": [
+      4,
+      3,
+      8
+    ],
+    "published_correct": false,
+    "paired_equal": true,
+    "input_sha256": "d66cd6bee67aba2295ec7030edb2a9c32aab8bc8b0c475474af5f6890c0e3672"
+  },
+  {
+    "case": "linux",
+    "engine": "ath",
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    },
+    "rules": [
+      {
+        "Abstain": {}
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 802,
+    "real_seconds": 1.7337077539996244,
+    "inference_s": 1.6414948649999133,
+    "transduce_s": 0.0628438069998083,
+    "curate_s": 0.02457111200055806,
+    "series": [
+      65,
+      111,
+      177,
+      261,
+      89,
+      131
+    ],
+    "truth": [
+      65,
+      111,
+      177,
+      261,
+      89,
+      131
+    ],
+    "published_correct": true,
+    "paired_equal": true,
+    "input_sha256": "a98f7e53e0273d55d6cd5edc866f907ea089a83f28590e6769e3d8ad52224884"
+  },
+  {
+    "case": "linux",
+    "engine": "python",
+    "verdict": {
+      "Published": {
+        "branch": 1
+      }
+    },
+    "rules": [
+      {
+        "Abstain": {}
+      },
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      }
+    ],
+    "tokens": 802,
+    "real_seconds": 1.6529309460001969,
+    "inference_s": 1.6308637180000005,
+    "transduce_s": 0.0012219609998282976,
+    "curate_s": 0.015732584000033967,
+    "series": [
+      65,
+      111,
+      177,
+      261,
+      89,
+      131
+    ],
+    "truth": [
+      65,
+      111,
+      177,
+      261,
+      89,
+      131
+    ],
+    "published_correct": true,
+    "paired_equal": true,
+    "input_sha256": "a98f7e53e0273d55d6cd5edc866f907ea089a83f28590e6769e3d8ad52224884"
+  }
+]

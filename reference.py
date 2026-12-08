@@ -121,12 +121,12 @@ def read_model(note, wrap, port, record):
     from pathlib import Path
     from contraprova import valid_rule, save
     schema=json.loads((Path(__file__).parent/"ath/rule-schema.json").read_text())
-    task=("Choose the lane (A=0, B=1) and integer gain. Interval is the current reading. "
-          "Restart computes a running-counter difference, using the new value after a fall. "
-          "UnknownDrop marks a drop missing. Rollover uses the stated modulus. Abstain when unclear. "
-          f"Physical support for wrapping: {wrap}. Interpret the note below.")
-    body={"model":"contraprova/local","messages":[{"role":"system","content":task},{"role":"user","content":note}],
-          "max_tokens":160,"temperature":0,"response_format":{"type":"json_schema","json_schema":{"name":"Rule","strict":True,"schema":schema}}}
+    template=(Path(__file__).parent/"experiments/prompt.txt").read_text()
+    task=template.replace("{features}","wrap" if wrap else "").replace("{note}",note)
+    body={"model":"contraprova/local","messages":[{"role":"system","content":
+          'You are a component of an assistant. Reply only with the requested JSON document, in the form {"value": …}, with no extra text.'},
+          {"role":"user","content":task}], "max_completion_tokens":71,"temperature":0,
+          "response_format":{"type":"json_schema","json_schema":{"name":"aletheia_output","strict":True,"schema":schema}}}
     replies=[]
     for _ in range(2):
         request=urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions",

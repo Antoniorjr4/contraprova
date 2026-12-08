@@ -1,0 +1,42 @@
+{
+  "manuals": [
+    "Linux loopback A is the running total of received octets. B counts packets. Extract received bytes per interval from A. The counter restarts from zero on reset. One tick is one byte.",
+    "RX bytes is the cumulative first receive field from proc net dev. Lane A increments once per received byte. Return successive increases, counting from zero after reset."
+  ],
+  "allow_wrap": false,
+  "samples": [
+    [
+      0,
+      0
+    ],
+    [
+      65,
+      1
+    ],
+    [
+      176,
+      2
+    ],
+    [
+      353,
+      3
+    ],
+    [
+      614,
+      4
+    ],
+    [
+      703,
+      5
+    ],
+    [
+      834,
+      6
+    ]
+  ],
+  "anchors": {
+    "1": 65,
+    "3": 177,
+    "6": 131
+  }
+}

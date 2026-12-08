@@ -1,0 +1,20 @@
+{
+  "job": "f5f03cddb7e947dab5e9c9e9ae353c29",
+  "verdict": {
+    "Contradiction": {}
+  },
+  "engine": "python",
+  "input_mode": "live",
+  "rules": [
+    {
+      "Abstain": {}
+    },
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    }
+  ],
+  "curate_s": 1.7406000552000478e-05
+}

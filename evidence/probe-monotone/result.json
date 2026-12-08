@@ -1,0 +1,21 @@
+{
+  "program": "aaca8d1b7b3b241fa02a1211797306e9c9ec7353aa4e7a75132edf0e6599cc7e",
+  "rules": [
+    {
+      "Restart": {
+        "gain": 1,
+        "lane": 0
+      }
+    },
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    }
+  ],
+  "max_reading": 1000000000,
+  "monotone": true,
+  "z3": "4.13.3",
+  "relation": "equivalent_on_domain"
+}

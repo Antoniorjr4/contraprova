@@ -1,0 +1,37 @@
+{
+  "program": "aaca8d1b7b3b241fa02a1211797306e9c9ec7353aa4e7a75132edf0e6599cc7e",
+  "source": "a0fe10d51a10d9391149fce3b7decf11e4e9f4a39ef7239b008ee1cd44e0f272",
+  "branch": 0,
+  "expected": [
+    9,
+    -1,
+    15
+  ],
+  "queries": [
+    {
+      "query": "Interval-0.smt2",
+      "result": "unsat"
+    },
+    {
+      "query": "Interval-1.smt2",
+      "result": "unsat"
+    },
+    {
+      "query": "Restart-0.smt2",
+      "result": "unsat"
+    },
+    {
+      "query": "Restart-1.smt2",
+      "result": "unsat"
+    },
+    {
+      "query": "UnknownDrop-0.smt2",
+      "result": "unsat"
+    },
+    {
+      "query": "UnknownDrop-1.smt2",
+      "result": "unsat"
+    }
+  ],
+  "relation": "identified_on_batch"
+}
