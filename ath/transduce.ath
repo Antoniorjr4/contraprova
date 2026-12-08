@@ -1,0 +1,35 @@
+module contraprova.transducer
+
+type Rule =
+  | Interval { lane: Int[0..1], gain: Int[1..1000] }
+  | Restart { lane: Int[0..1], gain: Int[1..1000] }
+  | UnknownDrop { lane: Int[0..1], gain: Int[1..1000] }
+  | Rollover { lane: Int[0..1], gain: Int[1..1000], modulus: Int[2..1000000000] }
+  | Abstain
+
+-- Output -1 is an explicit missing measurement. Differences use integer unit quanta.
+agent Transducer() budget [tok <= 0, usd <= 0.0, wall <= 1.0] {
+  on step(rule: Rule, a0: Int[0..1000000000], a1: Int[0..1000000000], b0: Int[0..1000000000], b1: Int[0..1000000000]) -> Int ! {} {
+    match rule {
+      Interval { lane, gain } => (if lane == 0 { a1 } else { b1 }) * gain,
+      Restart { lane, gain } => {
+        let old = if lane == 0 { a0 } else { b0 }
+        let new = if lane == 0 { a1 } else { b1 }
+        (if new < old { new } else { new - old }) * gain
+      },
+      UnknownDrop { lane, gain } => {
+        let old = if lane == 0 { a0 } else { b0 }
+        let new = if lane == 0 { a1 } else { b1 }
+        if new < old { -1 } else { (new - old) * gain }
+      },
+      Rollover { lane, gain, modulus } => {
+        let old = if lane == 0 { a0 } else { b0 }
+        let new = if lane == 0 { a1 } else { b1 }
+        if old >= modulus || new >= modulus { -1 } else {
+          (if new < old { (modulus - old) + new } else { new - old }) * gain
+        }
+      },
+      Abstain => -1,
+    }
+  }
+}

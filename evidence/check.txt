@@ -1,0 +1,37 @@
+$ athc check ath/curate.ath
+✓ E0 estrutura       9 definições, todas resolvidas
+✓ E1 multiplicidade  3 chave(s) IdemKey e as obrigações Pending consumidas exatamente uma vez
+✓ E2 efeitos         {Catalog, CompensationFailed, Stage, TimeoutUnknown} cobertos por capacidades e linhas de efeito
+✓ E2 sagas           1 saga(s); compensações: stage_lineage ↩ undo_lineage, stage_series ↩ undo_series; irrevogáveis só via commit, fora de atomic
+                     TimeoutUnknown tratado; reconciliação fora do contrato Δ: ≤ 6,0 s por chave
+✓ E3 fluxo           1 de integridade e 0 de confidencialidade satisfeitas, inclusive sob pc
+✓ E5 refinamentos    3 obrigação(ões) provadas por literal, campo refinado ou saída tipada
+✓ E6 orçamento       Curator.decide: pior caminho 0 tok · US$ 0,00 · 6,0 s
+                     ≤ [0 tok · US$ 0,00 · 60,0 s]
+                     caminho: any a ×128 ⟨any b ×128 ⟨⟩ 0,0⟩ 0,0 → all r ×128 ⟨⟩ 0,0 → all r ×128 ⟨⟩ 0,0 → for row ×128 ⟨⟩ 0,0 → stage_series 1,0 → stage_lineage 1,0 → undo_series↩ 1,0 → undo_lineage↩ 1,0 → clean 1,0 → publish 1,0
+                     5 laço(s)/quantificador(es) delimitado(s): β(laço) ⪯ teto · β(corpo), aninhados por multiplicação
+✓ Codex              9 objetos BLAKE3, raiz #f0f7849f6852
+! fluxo `Curator.on decide`: não certificado (tratador de `TimeoutUnknown` fora da forma de F₂ (`reconcile p fuel n else { transfer p; "…" }`))
+$ athc check ath/synthesize.ath
+✓ E0 estrutura       4 definições, todas resolvidas
+✓ E1 multiplicidade  0 chave(s) IdemKey e as obrigações Pending consumidas exatamente uma vez
+✓ E2 efeitos         {Infer} cobertos por capacidades e linhas de efeito
+✓ E3 fluxo           0 de integridade e 0 de confidencialidade satisfeitas, inclusive sob pc
+✓ E5 refinamentos    0 obrigação(ões) provadas por literal, campo refinado ou saída tipada
+                     infer reader -> Rule: entrada ≤ 2.246 tok · saída ≤ 71 tok (71 tok do tipo `Rule`)
+✓ Δ contrato         `reader` = openai:contraprova/local@1 #88af5397af0b
+✓ E6 orçamento       Reader.interpret: pior caminho 4.634 tok · US$ 0,00 · 24,2 s
+                     ≤ [12.000 tok · US$ 0,0100 · 70,0 s]
+                     caminho: infer reader ×2 24,2
+✓ Codex              4 objetos BLAKE3, raiz #167080a927eb
+✓ fluxo `Reader.on interpret`: certificado
+$ athc check ath/transduce.ath
+✓ E0 estrutura       2 definições, todas resolvidas
+✓ E1 multiplicidade  0 chave(s) IdemKey e as obrigações Pending consumidas exatamente uma vez
+✓ E2 efeitos         {} cobertos por capacidades e linhas de efeito
+✓ E3 fluxo           0 de integridade e 0 de confidencialidade satisfeitas, inclusive sob pc
+✓ E5 refinamentos    0 obrigação(ões) provadas por literal, campo refinado ou saída tipada
+✓ E6 orçamento       Transducer.step: pior caminho 0 tok · US$ 0,00 · 0,0 s
+                     ≤ [0 tok · US$ 0,00 · 1,0 s]
+✓ Codex              2 objetos BLAKE3, raiz #aaca8d1b7b3b
+✓ fluxo `Transducer.on step`: certificado

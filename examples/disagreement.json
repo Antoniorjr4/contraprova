@@ -1,0 +1,9 @@
+{
+  "manuals": [
+    "Column A accumulates packets since boot. Every time the register falls, count the new packets after restart. Each tick is one packet.",
+    "Column A is a cumulative packet meter. If a decrease occurs, that interval is invalid and must be missing. A tick represents one packet."
+  ],
+  "allow_wrap": false,
+  "samples": [[90,21],[100,43],[110,55],[4,10],[15,73]],
+  "anchors": {"1":10,"2":10}
+}

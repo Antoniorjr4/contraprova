@@ -1,0 +1,119 @@
+athc — compilador de Aletheia Core 0 (Marco Zero)
+
+uso:
+  athc check <arquivo.ath>
+      verifica os estratos E0, E1, E2, E3 e E6 e endereça o Codex
+  athc run <arquivo.ath> [--agent A] [--on evento] [--arg literal]...
+                         [--world mundo.json] [--models modelos.json] [--journal saída.jsonl]
+                         [--provider masked|scripted|openai] [--report relatório.json]
+                         [--core-journal núcleo.jsonl]
+                         [--host tcp://127.0.0.1:PORTA --trusted confiável.json --timeout s]
+                         [--run-id R] [--grants concessões.json] [--wal execução.wal]
+                         [--kill-at intent|sent|confirmed|closed:N] [--key-ids legacy|hmac]
+      verifica e executa um handler no runtime ARX
+      --key-ids   a identidade das chaves de idempotência no provedor. `legacy` (padrão):
+                  `execução:kN`. `hmac`: HMAC-SHA-256 de um segredo da execução, opaca, com a
+                  compensação separada da operação; o segredo fica no cabeçalho do WAL, que passa
+                  a ser material sensível (criado com permissão 0600). Uma retomada usa sempre a
+                  derivação com que a execução começou.
+      --host      executa as ferramentas num serviço externo (ath-world) em vez do mundo simulado;
+                  a fotografia confiável `s.…` vem de --trusted, nunca do serviço
+      --grants    as concessões desta execução (`s.authorizes`); o consumo fica em <arquivo>.spent
+      --wal       write-ahead log durável das operações com chave e das sagas; o journal de
+                  evidências passa a ser gravado entrada a entrada
+      --kill-at   SIGKILL no próprio processo no ponto dado da N-ésima operação com chave
+      (sem --world/--models, usa fixtures/world.json e fixtures/models.json ao lado do arquivo)
+      provedores:
+        masked    (padrão) roteiro como proposta + máscara derivada do tipo: saída válida por construção
+        scripted  roteiro literal, sem restrição; o ARX valida e rejeita saídas fora do tipo
+        openai    API compatível com OpenAI (OpenAI, Groq, vLLM, llama.cpp…), configurada pelo ambiente:
+                  OPENAI_API_KEY, OPENAI_BASE_URL (ex.: https://api.groq.com/openai/v1), ALETHEIA_MODEL
+                  ou pelos argumentos --model ID --base-url URL
+                  [--constraint json-schema|gbnf|none] [--schema core|full]
+  athc resume <arquivo.ath> --wal execução.wal [as mesmas fontes de `run`: --trusted, --grants,
+                         --args-sig, --arg, --anchor, --clock, --host] [--journal saída.jsonl]
+      (v1.0-RC5) retoma, num processo novo, a execução interrompida que o WAL registra: fecha as
+      obrigações em aberto pelo protocolo de cada provedor (sem compensar as sagas) e re-executa
+      o programa, com as entradas já observadas vindas da fita `<wal>.tape` (o modelo e os
+      provedores não são chamados de novo), até a fronteira da queda; dali em diante, ao vivo.
+      R0650 retomada divergente · R0652 outra fotografia ou outros argumentos · R0653 execução
+      já encerrada por `athc recover`
+      (um programa com `bind` alcança a API do provedor por HTTP: a url e o segredo vêm do
+      ambiente do executor; --no-bind executa sem a ligação e o programa recusa, R0641)
+  athc supervise <arquivo.ath> --wal execução.wal [as opções de `run`] [--max-resumes N]
+                         [--backoff s] [--attempt-timeout s]
+      (v1.0-RC6) executa o programa e, se o processo cair (sinal, pânico, ou a tentativa passar
+      do prazo), o retoma com `athc resume`, até N vezes (padrão 5), com espera crescente. Sem
+      estado próprio: se o WAL já registra a execução, começa pela retomada. Registra cada
+      tentativa em `<wal>.supervisor.jsonl`.
+      saída: 0 concluído · 1 o programa terminou com falha (não é queda) · 3 concluído com
+      operações de RESULTADO DESCONHECIDO · 4 o executor recusou antes de executar · 5 desistiu
+  athc grammar <arquivo.ath> --type T [--format all|schema|gbnf|shape] [--decode 'proposta']
+      mostra a gramática derivada do tipo T e, com --decode, a decodificação mascarada de uma proposta
+  athc hash <arquivo.ath> [--codex dir]
+      grava as formas canônicas no Codex (padrão: .codex) e lista os hashes
+  athc verify-journal <journal.jsonl>
+      recalcula a cadeia de hashes do journal
+  athc contract-report <journal.jsonl> [--journal outro.jsonl]...
+      aderência ao contrato Δ medida nos journals: latência contra o contrato, overhead de entrada
+      observado, raciocínio, violações; sugere o Δ recalibrado pela cauda observada
+  athc run … --provider openai --record cassete.json
+      grava cada requisição e cada resposta HTTP crua do modelo real, com o programa, o mundo,
+      os argumentos e o journal da execução
+  athc run … --replay cassete.json
+      reproduz um cassete: as requisições precisam ser idênticas às gravadas
+  athc replay <cassete.json> [--journal saída.jsonl] [--emit-py programa.py]
+      reexecuta o programa embutido no cassete contra as respostas gravadas e exige o mesmo
+      journal, byte a byte
+  athc grant --out concessões.json --run R --origin confirmation:REF
+             (--op OP --arg X … | --from intenção.json)
+      registra a confirmação estruturada do principal: cada concessão é uma operação com os
+      argumentos exatos, vale para a execução R e é consumida por um efeito. --from lê
+      {"operations": [{"op": …, "args": […]}]}; uma entrada marcada "ambiguous" é recusada
+      --sign chave    assina cada concessão com a chave privada da autoridade (`athc keygen`)
+      --program P --ttl S
+                      (v1.0-RC3) liga a assinatura ao programa P (raiz do Codex) e a um prazo de
+                      S segundos (padrão 600); vale também para `athc sign`
+  athc keygen --out chave
+      gera um par Ed25519: grava a chave privada em `chave` (modo 0600) e imprime a pública, que
+      o programa declara: authority nome { key = "ed25519:…" }
+  athc sign --key chave --trusted confiável.json
+  athc sign --key chave --run R --arg X … [--out pedido.sig]
+      assina uma fonte Trusted: a fotografia confiável (grava confiável.json.sig) ou os
+      argumentos do evento da execução R (imprime a assinatura; passe-a em `run --args-sig`)
+  athc run … --anchor tcp://host:porta
+      (v1.0-RC3) ancora o registro de consumo num estado monotônico fora do disco do executor
+      (`ath-world serve`): um registro retrocedido (L0002) ou bifurcado (L0003) é recusado antes
+      de qualquer efeito. Obrigatório se a autoridade declara ledger = "anchored"
+  athc recover <arquivo.ath> --wal execução.wal --host tcp://… [--trusted confiável.json]
+               [--fuel 3] [--timeout s] [--report relatório.json] [--inspect] [--retry-escalated]
+      recupera uma execução interrompida: confere a integridade do WAL, lista as obrigações em
+      aberto, reconcilia cada uma pelo protocolo da classe do provedor (idempotent reenvia,
+      queryable consulta, opaque escala), compensa as sagas interrompidas e persiste tudo no WAL
+      --inspect   só confere e lista; não envia nada
+      --strict-authority (em `athc check`) recusa (E0430) autoridade com garantia mais fraca que a
+                      temporal (RC4): só identidade (RC2), forma textual (RC3) ou tipada incompleta
+  athc check <arquivo.ath> --cee-k K.json --cee-pi Pi.json --cee-manifesto M.json
+             --cee-chave <hex da chave pública do operador> [--cee-agora <segundos Unix>]
+      (E7.2b) depois do verificador convencional, o juízo estático CEE-S sobre o mesmo programa:
+      cada emissão resolve uma operação única de K e cabe em Π (com resíduo por requisição, se
+      houver). Não é certificação de execução: sem o monitor (E7.2c), nenhuma execução alega CEE.
+      Sai com erro se a CEE-S não certifica.
+  athc run|resume|recover … --cee certificado --cee-k K.json --cee-pi Pi.json --cee-manifesto M.json
+             --cee-chave <hex> --cee-estado DIR --cee-revogacao R.jsonl [--cee-decisoes D.jsonl]
+      (E7.2c) execução certificada: manifesto v2 e K com descritor fechado; o `ath-flow` fixado
+      pelo manifesto; a CEE-S refeita no programa carregado; obrigações de partida; estado e
+      revogação fresca; toda requisição HTTP das ligações e do canal de inferência decidida pelo
+      monitor, gravada no diário antes de sair, sem redirecionamento e sem proxy. Sem rebaixamento:
+      uma execução certificada só é retomada certificada. `certificado+sc` (E7.2d) é recusado.
+  athc cee-provisiona --cee certificado --cee-k … --cee-pi … --cee-manifesto … --cee-chave …
+             --cee-estado DIR --cee-revogacao R.jsonl
+      (E7.2c) cria o primeiro estado do domínio (implantação, chave); recusa se já existe
+      --clock tcp://…   (RC4) a testemunha de tempo autenticado declarada pelo programa
+      --retry-escalated
+                  tenta de novo as operações escaladas cujo provedor tem protocolo (o serviço
+                  estava fora do ar, ou o programa transferiu a obrigação); opaque continua escalada
+      saída: 0 nada pendente no WAL (não diz se o programa chegou ao fim) · 3 há operações que
+      exigem intervenção · 2 erro (WAL ilegível, corrompido, ausente ou de outro programa)
+  athc emit <arquivo.ath> --target py [--out programa.py]
+      emite o programa para Python sobre o aletheia_runtime (segunda realização da semântica do ARX)

@@ -1,0 +1,9 @@
+{
+  "manuals": [
+    "Firmware A: channel A counts all packets since boot. On restart the register clears and the new reading is the number of packets after the reset. One tick is one packet. B is diagnostic.",
+    "Maintenance log: output the change of register A, one packet per tick. When the device restarts and the value decreases, use the new register value for that interval."
+  ],
+  "allow_wrap": false,
+  "samples": [[500,17],[515,8],[530,19],[7,23],[22,49]],
+  "anchors": {"1":15,"2":15,"3":7}
+}

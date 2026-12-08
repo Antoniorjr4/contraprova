@@ -1,0 +1,239 @@
+"""Command line for semantic reconstruction of bounded integer telemetry batches."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+
+import reference
+from store import Store, connect, digest, encoded, export, initialize, register, serve, tx, version
+
+ROOT = Path(__file__).resolve().parent
+PROGRAM = ROOT / "ath"
+LIMIT = 10**9
+
+
+def load(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def save(path, value):
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False)+"\n",encoding="utf-8")
+    temp.replace(path)
+
+
+def require(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+
+def validate(data):
+    notes = data["manuals"]
+    require(isinstance(notes,list) and len(notes)==2 and all(isinstance(x,str) and 0<len(x.encode())<=1600 for x in notes), "dois manuais UTF-8 de até 1600 bytes")
+    require(type(data["allow_wrap"]) is bool, "allow_wrap deve ser booleano")
+    samples = data["samples"]
+    require(isinstance(samples,list) and 2<=len(samples)<=129, "use entre 2 e 129 amostras ordenadas")
+    require(all(isinstance(row,list) and len(row)==2 and all(type(n) is int and 0<=n<=LIMIT for n in row) for row in samples), "leituras devem ser pares de inteiros de 0 a 10^9")
+    require(isinstance(data["anchors"],dict) and all(k.isascii() and k.isdigit() and str(int(k))==k and 1<=int(k)<len(samples) and type(v) is int and -1<=v<=10**12 for k,v in data["anchors"].items()), "testemunha inválida")
+
+
+def valid_rule(rule, wrap):
+    require(isinstance(rule,dict) and len(rule)==1, "receita inválida")
+    mode, fields = next(iter(rule.items()))
+    if mode=="Abstain":
+        require(fields=={}, "abstenção inválida")
+        return
+    require(mode in ("Restart","Interval","UnknownDrop","Rollover"), "operação desconhecida")
+    expected = {"lane","gain","modulus"} if mode=="Rollover" else {"lane","gain"}
+    require(isinstance(fields,dict) and fields.keys()==expected and all(type(v) is int for v in fields.values()), "campos inválidos")
+    require(fields["lane"] in (0,1) and 1<=fields["gain"]<=1000, "canal ou ganho inválido")
+    if mode=="Rollover":
+        require(wrap and 2<=fields["modulus"]<=LIMIT, "módulo sem suporte físico")
+
+
+def literal(rule):
+    name, fields = next(iter(rule.items()))
+    return name+" {"+", ".join(f"{k}: {v}" for k,v in fields.items())+"}"
+
+
+def ath(work, *args):
+    binary=shutil.which(os.environ.get("ATHC","athc"))
+    require(binary, "defina ATHC para o executável da tag experimental")
+    env={k:v for k,v in os.environ.items() if k not in ("OPENAI_API_KEY","ATH_API_KEY","GROQ_API_KEY","ALETHEIA_EXTRA_BODY")}
+    p=subprocess.run([str(Path(binary).resolve()),*map(str,args)],cwd=work,capture_output=True,text=True,env=env,timeout=180)
+    if p.returncode:
+        raise RuntimeError(f"athc {args[0]} terminou com {p.returncode}\n{p.stdout[-2600:]}{p.stderr[-800:]}")
+    return p.stdout
+
+
+def journal(path):
+    entries=[json.loads(s) for s in path.read_text().splitlines()]
+    require(entries and entries[0]["kind"]=="start" and entries[-1]["kind"]=="end","journal incompleto")
+    return entries
+
+
+def invoke(work, program, name, args, options=(), command="run"):
+    target=work/(name+".jsonl")
+    cliargs=[part for v in args for part in ("--arg",v)]
+    ath(work,command,PROGRAM/(program+".ath"),*cliargs,*options,"--journal",target)
+    ath(work,"verify-journal",target)
+    return journal(target)[-1]["detail"]["result"]
+
+
+def interpret(work, data, engine, port, replay, scripts):
+    save(work/"world.json",{"inventories":{"features":["wrap"] if data["allow_wrap"] else []}})
+    rules=[]
+    for i,note in enumerate(data["manuals"]):
+        name=f"reader-{i}"
+        if engine=="python" and not scripts and not replay:
+            rule=reference.read_model(note,data["allow_wrap"],port,work/(name+".http.json"))
+        else:
+            opts=["--world",work/"world.json"]
+            if replay:
+                tape=Path(replay).resolve()/(name+".cassette.json")
+                cas=load(tape)
+                require(cas["manifest"]["args"]==[note] and cas["manifest"]["world"]==load(work/"world.json"),"cassete de outra entrada")
+                opts+=["--replay",tape]
+            elif scripts is not None:
+                rule=scripts[i]
+                mode,fields=next(iter(rule.items()))
+                fixture=work/(name+".models.json")
+                save(fixture,{"reader":[{"kind":mode,**fields}]*2})
+                if engine=="python":
+                    try: valid_rule(rule,data["allow_wrap"])
+                    except ValueError: rule={"Abstain":{}}
+                    rules.append(rule)
+                    continue
+                opts+=["--provider","scripted","--models",fixture]
+            else:
+                opts+=["--provider","openai","--base-url",f"http://127.0.0.1:{port}/v1","--model","contraprova/local",
+                       "--constraint","json-schema","--schema","full","--record",work/(name+".cassette.json")]
+            rule=invoke(work,"synthesize",name,[json.dumps(note,ensure_ascii=False)],opts)
+        valid_rule(rule,data["allow_wrap"])
+        rules.append(rule)
+    return rules
+
+
+def render(work, engine, rules, samples):
+    traces=[[],[]]
+    # Share computed arithmetic for equal rules and equal pairs inside this one batch.
+    cache={}
+    for i,rule in enumerate(rules):
+        for j,(prev,now) in enumerate(zip(samples,samples[1:]),1):
+            numbers=[prev[0],now[0],prev[1],now[1]]
+            key=(encoded(rule),*numbers)
+            if key not in cache:
+                cache[key]=(reference.step(rule,*numbers) if engine=="python" else
+                    invoke(work,"transduce",f"row-{i}-{j}",[literal(rule),*map(str,numbers)]))
+            traces[i].append(cache[key])
+    return traces
+
+
+def prepare(root, data, engine="ath", port=18381, replay=None, scripts=None, job=None):
+    validate(data)
+    require(1<=port<=65535,"porta local inválida")
+    if scripts is not None:
+        require(isinstance(scripts,list) and len(scripts)==2,"forneça duas receitas de ensaio")
+    root=Path(root).resolve()
+    root.mkdir(parents=True,exist_ok=True)
+    db=root/"catalog.sqlite"
+    initialize(db)
+    base,epoch=version(db)
+    job=job or uuid.uuid4().hex
+    work=root/job
+    work.mkdir(mode=0o700)
+    save(work/"input.json",data)
+    start=time.monotonic()
+    rules=interpret(work,data,engine,port,replay,scripts)
+    interpreted=time.monotonic()
+    traces=render(work,engine,rules,data["samples"])
+    bundle={"source":digest(data),"rules":rules,"traces":traces,"anchors":data["anchors"],"engine":engine,
+            "input_mode":"replay" if replay else "scripted" if scripts is not None else "live"}
+    register(db,job,base,epoch,bundle)
+    save(work/"timing.json",{"inference_s":interpreted-start,"transduce_s":time.monotonic()-interpreted})
+    return job
+
+
+def execute(root,job,resume=False,kill=None):
+    root=Path(root).resolve()
+    require(len(job)==32 and all(c in "0123456789abcdef" for c in job),"ID inválido")
+    work,db=root/job,root/"catalog.sqlite"
+    with connect(db) as connection:
+        row=connection.execute("SELECT bundle,hash FROM jobs WHERE id=?",(job,)).fetchone()
+    require(row is not None,"trabalho ausente")
+    bundle=json.loads(row["bundle"])
+    require(digest(bundle)==row["hash"] and digest(load(work/"input.json"))==bundle["source"],"entrada alterada desde a preparação")
+    store=Store(db,job)
+    rules,traces,anchors=(bundle[k] for k in ("rules","traces","anchors"))
+    start=time.monotonic()
+    if bundle["engine"]=="python":
+        verdict=reference.execute(store,rules,traces,anchors)
+    else:
+        rows=[literal({"Pixel":{"idx":n,"x":x,"y":y,"anchor":anchors.get(str(n),-2)}}) for n,(x,y) in enumerate(zip(*traces),1)]
+        args=["["+ ",".join(rows)+"]",*["false" if "Abstain" in r else "true" for r in rules]]
+        with serve(store) as address:
+            opts=["--run-id",job,"--wal",work/"curator.wal","--host",address,"--trusted",work/"world.json","--timeout","2"]
+            if kill:
+                opts+=["--kill-at",kill]
+            verdict=invoke(work,"curate","resumed" if resume else "curator",args,opts,"resume" if resume else "run")
+    outcome={"job":job,"verdict":verdict,"engine":bundle["engine"],"input_mode":bundle["input_mode"],"rules":rules}
+    if "Ask" in verdict:
+        idx=verdict["Ask"]["idx"]
+        outcome["question"]={"interval":idx,"predictions":[t[idx-1] for t in traces],"sample_pair":load(work/"input.json")["samples"][idx-1:idx+1]}
+    if "Published" in verdict:
+        with connect(db) as connection:
+            rev=connection.execute("SELECT version FROM releases WHERE job=?",(job,)).fetchone()
+        require(rev is not None,"o catálogo não contém o efeito confirmado")
+        outcome["version"]=rev[0]
+    outcome["curate_s"]=time.monotonic()-start
+    save(work/"result.json",outcome)
+    return outcome
+
+
+def main():
+    p=argparse.ArgumentParser(description="Contraprova · reconstrução de telemetria")
+    p.add_argument("--state",type=Path,default=Path(".contraprova"))
+    sub=p.add_subparsers(dest="cmd",required=True)
+    for name in ("run","prepare"):
+        q=sub.add_parser(name)
+        q.add_argument("input",type=Path)
+        q.add_argument("--engine",choices=("ath","python"),default="ath")
+        g=q.add_mutually_exclusive_group()
+        g.add_argument("--local-port",type=int,default=18381)
+        g.add_argument("--script",type=Path)
+        g.add_argument("--replay",type=Path)
+    for name in ("commit","resume"):
+        sub.add_parser(name).add_argument("job")
+    sub.add_parser("export").add_argument("--version",type=int)
+    sub.add_parser("status")
+    sub.add_parser("revoke")
+    args=p.parse_args()
+    if args.cmd in ("run","prepare"):
+        job=prepare(args.state,load(args.input),args.engine,args.local_port,args.replay,load(args.script) if args.script else None)
+        print("job "+job,file=sys.stderr,flush=True)
+        value=execute(args.state,job) if args.cmd=="run" else {"prepared":job}
+    elif args.cmd in ("commit","resume"):
+        value=execute(args.state,args.job,resume=args.cmd=="resume")
+    else:
+        db=args.state.resolve()/"catalog.sqlite"
+        require(db.exists(),"catálogo inexistente")
+        if args.cmd=="export":
+            value=export(db,args.version)
+        elif args.cmd=="revoke":
+            with tx(db) as conn:
+                conn.execute("UPDATE catalog SET epoch=epoch+1")
+            value={"epoch":version(db)[1]}
+        else:
+            v,e=version(db)
+            value={"version":v,"epoch":e}
+    print(json.dumps(value,ensure_ascii=False,indent=2))
+
+
+if __name__=="__main__":
+    try: main()
+    except (OSError,ValueError,KeyError,TypeError,RuntimeError,subprocess.TimeoutExpired) as e: sys.exit(str(e))

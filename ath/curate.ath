@@ -1,0 +1,47 @@
+module contraprova.curation
+
+-- -2 means no witness, -1 means the witness explicitly reports a gap.
+type Pixel = | Pixel { idx: Int[1..128], x: Int, y: Int, anchor: Int }
+type Verdict = | Published { branch: Int } | Ask { idx: Int } | Insufficient | Contradiction | RolledBack | PendingReview
+
+tool stage_series(c: Cap[Stage], branch: Int[0..1], k: own IdemKey) -> Unit
+  ! { Stage } compensable by undo_series provider queryable latency 1.0
+tool undo_series(c: Cap[Stage], branch: Int[0..1], k: own IdemKey) -> Unit
+  ! { Stage } reversible provider idempotent latency 1.0
+tool stage_lineage(c: Cap[Stage], branch: Int[0..1], k: own IdemKey) -> Unit
+  ! { Stage } compensable by undo_lineage provider queryable latency 1.0
+tool undo_lineage(c: Cap[Stage], branch: Int[0..1], k: own IdemKey) -> Unit
+  ! { Stage } reversible provider idempotent latency 1.0
+tool clean(c: Cap[Stage]) -> Bool ! { Stage } reversible latency 1.0
+tool publish(c: Cap[Catalog], branch: Int[0..1], k: own IdemKey) -> Unit
+  ! { Catalog } irrevocable provider queryable latency 1.0
+
+agent Curator(stage: Cap[Stage], catalog: Cap[Catalog], keys: Cap[IdemKey.Mint])
+  budget [tok <= 0, usd <= 0.0, wall <= 60.0] {
+  on decide(rows: List[Pixel,1..128], author: Bool, reviewer: Bool) -> Verdict ! { Stage, Catalog, CompensationFailed, TimeoutUnknown } {
+    let supported = any a in rows => a.anchor >= -1 && (any b in rows => b.anchor >= -1 && a.idx != b.idx)
+    if not supported { return Insufficient }
+    let left = author && (all r in rows => r.anchor == -2 || r.x == r.anchor)
+    let right = reviewer && (all r in rows => r.anchor == -2 || r.y == r.anchor)
+    if not left && not right { return Contradiction }
+    if left && right {
+      for row in rows {
+        if row.x != row.y { return Ask { idx: row.idx } }
+      }
+    }
+    let branch = if left { 0 } else { 1 }
+    let staged = atomic recover clean(stage) {
+      stage_series(stage, branch, keys.mint())
+      stage_lineage(stage, branch, keys.mint())
+      1
+    } on failure(e) { 0 } on compensation_failed(cf) { 2 }
+    if staged == 0 { return RolledBack }
+    if staged == 2 { return PendingReview }
+    commit publish(catalog, branch, keys.mint())
+    Published { branch: branch }
+  }
+  handle timeout_unknown(p: own Pending[_]) -> Verdict {
+    reconcile p fuel 2 else { transfer p
+      PendingReview }
+  }
+}
