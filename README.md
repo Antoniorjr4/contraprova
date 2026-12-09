@@ -2,7 +2,7 @@
 
 **Reconstrução auditável de telemetria em Λletheia.** Um contador passou de 110 para 4. O manual de operação manda contar quatro eventos após o reinício. A nota de manutenção diz que a queda invalida todo o intervalo. As duas interpretações explicam perfeitamente as medições anteriores. Qual valor entra na série histórica?
 
-Contraprova lê as duas fontes com um modelo local, compila as interpretações em receitas tipadas, executa ambas e aponta a medição que resolveria o impasse. Uma testemunha nova gera uma revisão com linhagem própria. Quando os manuais concordam, uma auditoria opcional busca uma terceira interpretação que a evidência também permitiria. Em um dos ensaios, encontrou precisamente o erro que os dois leitores haviam aceitado. [Relatório técnico](PROMETHEUS-REPORT.md) · [Resultado do caso](evidence/audit/correlated/result.json)
+Contraprova lê as duas fontes com um modelo local, compila as interpretações em receitas tipadas, executa ambas e aponta a medição que resolveria o impasse. Uma testemunha nova gera uma revisão com linhagem própria. Antes de qualquer publicação, uma auditoria obrigatória busca uma terceira interpretação que a evidência também permitiria. Se ela existir, a série fica retida e a resposta indica onde medir. Em um dos ensaios, ela encontrou precisamente o erro que os dois leitores haviam aceitado. [Relatório técnico](PROMETHEUS-REPORT.md) · [Resultado do caso](evidence/audit/correlated/result.json)
 
 ## Executar a release
 
@@ -17,7 +17,7 @@ cargo build --locked --manifest-path ../aletheia-v010/Cargo.toml -p athc
 export ATHC="$(cd ../aletheia-v010 && pwd)/target/debug/athc"
 ```
 
-O SHA da dependência é `0fd6c8529ef41f29503ee7a6d3f9ab0cd6f3886a`. Para reproduzir as inferências gravadas e reconstruir os seis intervalos do Linux, basta o compilador. O ARX reexecuta os leitores a partir das respostas gravadas e calcula novamente a série. O catálogo e a linhagem são criados na sua máquina.
+O SHA da dependência é `0fd6c8529ef41f29503ee7a6d3f9ab0cd6f3886a`. Para reproduzir as inferências gravadas e reconstruir os seis intervalos do Linux, bastam o compilador e Z3 (`requirements-probe.txt`, ver abaixo), porque nenhuma série é publicada sem a auditoria. Sem Z3 o veredito é `Unaudited` e nada entra no catálogo. O ARX reexecuta os leitores a partir das respostas gravadas e calcula novamente a série. O catálogo e a linhagem são criados na sua máquina.
 
 ```sh
 estado=$(mktemp -d)
@@ -68,7 +68,7 @@ Uma execução viva pode recusar uma receita ou pedir uma medição. `--engine p
 
 ## Interrogar o modelo de medição
 
-Instale a dependência opcional num ambiente virtual. Os dois comandos escrevem consultas SMT-LIB inspecionáveis em diretórios novos.
+Instale a dependência num ambiente virtual. Ela é exigida para publicar. Os dois comandos escrevem consultas SMT-LIB inspecionáveis em diretórios novos.
 
 ```sh
 python3 -m venv .venv
@@ -76,11 +76,29 @@ python3 -m venv .venv
 python -m pip install -r requirements-probe.txt
 python contraprova.py --state "$estado" probe "$job" --out "$estado/ensaio"
 python contraprova.py --state "$estado" probe "$job" --monotone --out "$estado/ensaio-monotono"
-python experiments/audit_published.py "$estado/auditoria-dos-quatro-lotes"
+python experiments/audit_published.py "$estado/auditoria-dos-nove-lotes"
 ```
 
 - **`probe` fixa duas receitas e varia as leituras.** Ele procura um ensaio de menor amplitude que produza saídas diferentes. Para reinício e perda, o menor ensaio é a queda de 1 para 0. Com monotonicidade nos dois canais, essas receitas são equivalentes em todo o domínio especificado. `--against receita.json` troca o segundo programa para uma análise hipotética.
-- **`audit` fixa o lote e varia a receita.** Ele considera canais, ganhos, modos e, quando habilitados, módulos inteiros em todo o intervalo permitido. Retorna uma alternativa que respeita todas as testemunhas e muda a série, equivalência observacional no lote ou resultado inconclusivo. Cada alternativa encontrada é conferida no ARX. Use `audit JOB --out DIRETORIO` num trabalho publicado ou `audit JOB --branch 0 --out DIRETORIO` após `prepare`, antes do compromisso.
+- **`audit` fixa o lote e varia a receita.** Ele considera canais, ganhos, modos e, quando habilitados, módulos inteiros em todo o intervalo permitido. Retorna uma alternativa que respeita todas as testemunhas e muda a série, equivalência observacional no lote ou resultado inconclusivo. Cada alternativa encontrada é conferida no ARX. `commit` e `run` executam esta auditoria sozinhos antes da curadoria. O comando avulso continua disponível: `audit JOB --out DIRETORIO` num trabalho publicado ou `audit JOB --branch 0 --out DIRETORIO` após `prepare`.
+
+## Auditoria obrigatória
+
+O host roda a auditoria em cada ramo que respeita as testemunhas e grava o veredito em `audit.json`, ligado ao hash da entrada. O veredito chega ao programa `ath/curate.ath` por dois caminhos:
+
+- a ferramenta `audit_verdict(c: Cap[Audit], branch)` responde `0` (identificado), `k > 0` (outra receita compatível muda o intervalo `k`) ou `-1` (inconclusivo ou sem Z3). O curador devolve `Unidentified { idx }` ou `Unaudited` sem tocar no catálogo;
+- o efeito irrevogável `publish` traz o contrato `requires s.member("identified", branch)`. O ARX confere esse contrato na fronteira do efeito, sobre a fotografia confiável que o host escreve só com os ramos liberados. Mesmo um curador alterado que pulasse a pergunta recebe `R0630` antes de qualquer escrita. O serviço SQLite repete a checagem para os dois motores.
+
+Com `Unidentified`, o JSON traz `question` com o intervalo, as duas previsões, as duas receitas e o par de amostras. `witness JOB INTERVALO VALOR` registra a medição e reexecuta tudo, inclusive a auditoria.
+
+| Corpus | Sem auditoria (v0.1.0) | Com auditoria obrigatória |
+|---|---|---|
+| 9 lotes Qwen gravados | 4 publicadas, 1 errada (`correlated`) | 2 publicadas, 0 erradas, 2 retidas (`correlated`, `aliased`) |
+| 128 lotes do diferencial | 42 publicadas, 0 erradas | 37 publicadas, 0 erradas, 5 retidas |
+
+O preço é reter séries corretas quando o lote não as determina: `aliased` estava certa. Com a testemunha pedida (intervalo 3, valor 9) ela é publicada. Em `correlated` a testemunha verdadeira (8) leva a `Contradiction`, porque nenhum dos dois leitores propôs a receita do canal B. Nada errado é publicado, mas a série certa ainda depende de uma nova proposta. [Resultados](evidence/audit-gate/summary.json)
+
+**Limite registrado para a linguagem.** Hoje a garantia é um monitor em tempo de execução: o contrato `requires` sobre uma fotografia que o host escreve sem assinatura, mais o desvio explícito no curador. O `athc check` não prova que `publish` é inalcançável sem o veredito. Para isso a Λletheia precisaria de um destes recursos, que não existem na v0.1.0-experimental: uma ferramenta que devolva uma capacidade ou testemunha linear não forjável (por exemplo `audit(...) -> Cap[Catalog]` consumida por `publish`), ou a descarga estática da obrigação `requires` a partir do resultado de uma ferramenta. Assinar a fotografia com uma `authority` já é possível e fica como passo seguinte.
 
 ## Operar o catálogo
 

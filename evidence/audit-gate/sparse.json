@@ -1,0 +1,26 @@
+{
+  "verdict": {
+    "Insufficient": {}
+  },
+  "engine": "ath",
+  "input_mode": "replay",
+  "rules": [
+    {
+      "Abstain": {}
+    },
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    }
+  ],
+  "audit": {
+    "0": {
+      "code": -1
+    },
+    "1": {
+      "code": -1
+    }
+  }
+}

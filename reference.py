@@ -41,14 +41,26 @@ def decide(rules, traces, anchors, samples):
     return {"Published":{"branch":live[0]}}
 
 
-def execute(store, rules, traces, anchors, samples):
+def gate(decision, audit):
+    """Hold a publication unless the audit identified the batch for that branch."""
+    if "Published" not in decision:
+        return decision
+    code = audit["branches"].get(str(decision["Published"]["branch"]), {"code": -1})["code"]
+    if code > 0:
+        return {"Unidentified":{"idx":code}}
+    if code < 0:
+        return {"Unaudited":{}}
+    return decision
+
+
+def execute(store, rules, traces, anchors, samples, audit):
     import hashlib
     import json
     import os
     import socket
     from store import serve, encoded
 
-    decision = decide(rules,traces,anchors,samples)
+    decision = gate(decide(rules,traces,anchors,samples), audit)
     if "Published" not in decision:
         return decision
     branch = decision["Published"]["branch"]

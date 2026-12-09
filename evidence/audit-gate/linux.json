@@ -1,0 +1,30 @@
+{
+  "verdict": {
+    "Published": {
+      "branch": 1
+    }
+  },
+  "engine": "ath",
+  "input_mode": "replay",
+  "rules": [
+    {
+      "Abstain": {}
+    },
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    }
+  ],
+  "audit": {
+    "0": {
+      "code": -1
+    },
+    "1": {
+      "code": 0,
+      "relation": "identified_on_batch"
+    }
+  },
+  "version": 1
+}

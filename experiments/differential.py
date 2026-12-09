@@ -12,6 +12,8 @@ import reference
 def run(out):
     randomizer=random.Random(20261208)
     trials=[]
+    # Published / wrong (series differs from the generating truth) / held, without and with the gate.
+    counts={"without_audit":[0,0,0],"with_audit":[0,0,0]}
     with tempfile.TemporaryDirectory() as temp:
         for i in range(128):
             n=randomizer.randint(3,9)
@@ -35,16 +37,31 @@ def run(out):
             with app.connect(root/"catalog.sqlite") as db:
                 bun=json.loads(db.execute("SELECT bundle FROM jobs").fetchone()[0])
             assert traces==bun["traces"],i
-            assert actual==reference.decide(rules,traces,anchors,samples),i
+            gate=app.load(root/job/"audit.json")
+            assert actual==reference.gate(reference.decide(rules,traces,anchors,samples),gate),i
             code="hold"
             if "Published" in actual:code=["left","right"][actual["Published"]["branch"]]
             if "Ask" in actual or "Boundary" in actual:code="ask"
+            if "Unidentified" in actual or "Unaudited" in actual:code="retain"
             lanes=[next(iter(r.values())).get("lane",0) for r in rules]
             # Lean's Prod JSON codec uses two-element nested arrays.
             rows=[[x,[y,[anchors.get(str(k)),[samples[k][lanes[0]]<samples[k-1][lanes[0]],
                   samples[k][lanes[1]]<samples[k-1][lanes[1]]]]]] for k,(x,y) in enumerate(zip(*traces),1)]
-            trials.append({"rows":rows,"activeL":"Abstain" not in rules[0],"activeR":"Abstain" not in rules[1],"actual":code})
+            ungated=reference.decide(rules,traces,anchors,samples)
+            for label,verdict in (("without_audit",ungated),("with_audit",actual)):
+                if "Published" in verdict:
+                    counts[label][0]+=1
+                    counts[label][1]+=traces[verdict["Published"]["branch"]]!=truth
+                elif label=="with_audit" and code=="retain":
+                    counts[label][2]+=1
+            cleared=app.cleared(gate)
+            trials.append({"rows":rows,"activeL":"Abstain" not in rules[0],"activeR":"Abstain" not in rules[1],
+                           "clearedL":0 in cleared,"clearedR":1 in cleared,"actual":code})
     out.write_text(json.dumps(trials,separators=(",",":"))+"\n")
     print(f"ARX × Python: {len(trials)} lotes e {sum(len(t['rows'])*2 for t in trials)} valores de transdutor concordantes.")
+    tally={c:sum(t["actual"]==c for t in trials) for c in ("left","right","ask","retain","hold")}
+    print("Decisões com auditoria obrigatória:",tally)
+    for label,(pub,wrong,held) in counts.items():
+        print(f"{label}: {pub} publicadas, {wrong} erradas, {held} retidas pela auditoria")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("out",type=Path);run(p.parse_args().out)
