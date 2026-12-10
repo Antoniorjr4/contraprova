@@ -47,12 +47,42 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(app.testify(self.root,j,3,4)["verdict"],{"Contradiction":{}})
         self.assertEqual(version(self.db)[0],0)
 
-    def test_shared_error_without_drop_survives(self):
+    def test_shared_error_without_drop_is_held_by_audit(self):
         self.data["samples"]=[[0,12],[4,16],[7,19],[12,27]]
         self.data["anchors"]={"1":4,"2":3}
         self.rules=[self.rules[0],self.rules[0]]
-        self.assertIn("Published",self.case(self.prep()))
-        self.assertNotEqual(export(self.db)["series"],[4,3,8])
+        for engine in ("ath","python"):
+            j=self.prep(engine)
+            result=app.execute(self.root,j)
+            self.assertEqual(result["verdict"],{"Unidentified":{"idx":3}})
+            self.assertEqual(result["question"]["interval"],3)
+            self.assertEqual(result["question"]["predictions"],[5,8])
+        self.assertEqual(version(self.db)[0],0)
+
+    def test_publish_contract_requires_audit_verdict(self):
+        j=self.prep()
+        gate=app.audit_gate(self.root,j,app.json.loads(self._bundle(j)),None)
+        self.assertIn(0,app.cleared(gate))
+        for entry in gate["branches"].values():entry["code"]=-1
+        app.save(self.root/j/"audit.json",gate)
+        self.assertEqual(self.case(j),{"Unaudited":{}})
+        self.assertEqual(version(self.db)[0],0)
+
+    def test_publish_contract_refuses_without_snapshot(self):
+        # The tool answers "identified" but the trusted snapshot omits the branch:
+        # the requires contract on publish is the last word, before any catalog write.
+        j=self.prep()
+        original=app.cleared
+        app.cleared=lambda gate:[]
+        try:
+            with self.assertRaisesRegex(RuntimeError,"R0630"):
+                self.case(j)
+        finally:
+            app.cleared=original
+        self.assertEqual(version(self.db)[0],0)
+
+    def _bundle(self,j):
+        with connect(self.db) as conn:return conn.execute("SELECT bundle FROM jobs WHERE id=?",(j,)).fetchone()[0]
 
     def test_conflicting_witness(self):
         self.data["anchors"]["1"]=444

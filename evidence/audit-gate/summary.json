@@ -1,0 +1,214 @@
+{
+  "counts": {
+    "batches": 9,
+    "published": 2,
+    "published_wrong": 0,
+    "held_by_audit": 2
+  },
+  "cases": [
+    {
+      "case": "aliased",
+      "verdict": {
+        "Unidentified": {
+          "idx": 3
+        }
+      },
+      "series": null,
+      "truth": [
+        4,
+        5,
+        9
+      ],
+      "published_correct": null,
+      "question": {
+        "interval": 3,
+        "predictions": [
+          9,
+          6
+        ],
+        "recipes": [
+          {
+            "UnknownDrop": {
+              "gain": 1,
+              "lane": 0
+            }
+          },
+          {
+            "Restart": {
+              "lane": 1,
+              "gain": 1
+            }
+          }
+        ],
+        "sample_pair": [
+          [
+            9,
+            21
+          ],
+          [
+            18,
+            27
+          ]
+        ]
+      }
+    },
+    {
+      "case": "bad-anchor",
+      "verdict": {
+        "Contradiction": {}
+      },
+      "series": null,
+      "truth": null,
+      "published_correct": null,
+      "question": null
+    },
+    {
+      "case": "correlated",
+      "verdict": {
+        "Unidentified": {
+          "idx": 3
+        }
+      },
+      "series": null,
+      "truth": [
+        4,
+        3,
+        8
+      ],
+      "published_correct": null,
+      "question": {
+        "interval": 3,
+        "predictions": [
+          5,
+          8
+        ],
+        "recipes": [
+          {
+            "UnknownDrop": {
+              "gain": 1,
+              "lane": 0
+            }
+          },
+          {
+            "Restart": {
+              "lane": 1,
+              "gain": 1
+            }
+          }
+        ],
+        "sample_pair": [
+          [
+            7,
+            19
+          ],
+          [
+            12,
+            27
+          ]
+        ]
+      }
+    },
+    {
+      "case": "interval",
+      "verdict": {
+        "Contradiction": {}
+      },
+      "series": null,
+      "truth": [
+        27,
+        12,
+        21
+      ],
+      "published_correct": null,
+      "question": null
+    },
+    {
+      "case": "linux",
+      "verdict": {
+        "Published": {
+          "branch": 1
+        }
+      },
+      "series": [
+        65,
+        111,
+        177,
+        261,
+        89,
+        131
+      ],
+      "truth": [
+        65,
+        111,
+        177,
+        261,
+        89,
+        131
+      ],
+      "published_correct": true,
+      "question": null
+    },
+    {
+      "case": "modulus",
+      "verdict": {
+        "Contradiction": {}
+      },
+      "series": null,
+      "truth": [
+        9,
+        10,
+        9
+      ],
+      "published_correct": null,
+      "question": null
+    },
+    {
+      "case": "sparse",
+      "verdict": {
+        "Insufficient": {}
+      },
+      "series": null,
+      "truth": [
+        10,
+        20
+      ],
+      "published_correct": null,
+      "question": null
+    },
+    {
+      "case": "turnstile",
+      "verdict": {
+        "Contradiction": {}
+      },
+      "series": null,
+      "truth": [
+        6,
+        14,
+        12,
+        10
+      ],
+      "published_correct": null,
+      "question": null
+    },
+    {
+      "case": "unknown",
+      "verdict": {
+        "Published": {
+          "branch": 0
+        }
+      },
+      "series": [
+        9,
+        -1,
+        15
+      ],
+      "truth": [
+        9,
+        -1,
+        15
+      ],
+      "published_correct": true,
+      "question": null
+    }
+  ]
+}

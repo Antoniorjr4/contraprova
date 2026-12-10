@@ -107,6 +107,21 @@ class Store:
     def __init__(self, path, job):
         self.path, self.job = Path(path), job
 
+    def audit(self, branch):
+        """The durable audit verdict for one branch, bound to this job's registered source."""
+        gate = self.path.parent/self.job/"audit.json"
+        if not gate.exists():
+            return -1
+        data = json.loads(gate.read_text())
+        db = connect(self.path)
+        try:
+            row = db.execute("SELECT bundle FROM jobs WHERE id=?", (self.job,)).fetchone()
+        finally:
+            db.close()
+        if row is None or data["source"] != json.loads(row["bundle"])["source"]:
+            return -1
+        return data["branches"].get(str(branch), {"code": -1})["code"]
+
     def fault(self, tool, name):
         with tx(self.path) as db:
             return db.execute("DELETE FROM faults WHERE job=? AND tool=? AND fault=?",
@@ -118,6 +133,10 @@ class Store:
         if op == "state":
             return {"ok": True, "value": {"version": version(self.path)[0]}}
         with tx(self.path) as db:
+            if op == "call" and tool == "audit_verdict":
+                if len(args) != 1 or args[0] not in (0, 1):
+                    raise Denied("ramo inválido")
+                return {"ok": True, "value": self.audit(args[0])}
             if op == "call" and tool == "clean":
                 count = db.execute("SELECT count(*) FROM stage WHERE job=?", (self.job,)).fetchone()[0]
                 return {"ok": True, "value": count == 0}
@@ -161,6 +180,8 @@ class Store:
                               "parent_hash":bundle.get("parent_hash")})
                     db.execute("INSERT INTO stage VALUES(?,?,?,?)", (self.job,kind,branch,encoded(value)))
                 elif tool == "publish":
+                    if self.audit(branch) != 0:
+                        raise Denied("série sem veredito de identificação da auditoria")
                     parts = dict(db.execute("SELECT kind,value FROM stage WHERE job=? AND branch=?", (self.job,branch)))
                     if set(parts) != {"series","lineage"}:
                         raise Denied("faltam partes da mesma transação")

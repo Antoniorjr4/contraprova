@@ -1,0 +1,76 @@
+{
+  "verdict": {
+    "Unidentified": {
+      "idx": 3
+    }
+  },
+  "engine": "ath",
+  "input_mode": "replay",
+  "rules": [
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    },
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    }
+  ],
+  "audit": {
+    "0": {
+      "code": 3,
+      "relation": "underdetermined",
+      "alternative": {
+        "Restart": {
+          "lane": 1,
+          "gain": 1
+        }
+      }
+    },
+    "1": {
+      "code": 3,
+      "relation": "underdetermined",
+      "alternative": {
+        "Restart": {
+          "lane": 1,
+          "gain": 1
+        }
+      }
+    }
+  },
+  "question": {
+    "interval": 3,
+    "predictions": [
+      9,
+      6
+    ],
+    "recipes": [
+      {
+        "UnknownDrop": {
+          "gain": 1,
+          "lane": 0
+        }
+      },
+      {
+        "Restart": {
+          "lane": 1,
+          "gain": 1
+        }
+      }
+    ],
+    "sample_pair": [
+      [
+        9,
+        21
+      ],
+      [
+        18,
+        27
+      ]
+    ]
+  }
+}

@@ -21,7 +21,7 @@ def uncovered (left right : Bool) (r : Row) : Bool :=
   r.anchor.isNone && ((left && r.fallsLeft) || (right && r.fallsRight))
 
 inductive Verdict where
-  | hold | ask | publishLeft | publishRight
+  | hold | ask | retain | publishLeft | publishRight
   deriving DecidableEq, Repr
 
 -- 'supported' is supplied by the two-distinct-anchor check; the theorems
@@ -61,12 +61,38 @@ theorem uncovered_blocks (rs : List Row) (x y : Bool)
 example : gate [⟨4,4,some 4,false,false⟩, ⟨3,3,some 3,false,false⟩, ⟨5,5,none,false,false⟩]
     true true true = .publishLeft := by decide
 
+-- Mandatory audit: a publication leaves only with the branch's identification verdict.
+-- 'clearedL'/'clearedR' are the audit's answers for this batch, supplied by the host.
+def audited (rows : List Row) (supported activeL activeR clearedL clearedR : Bool) : Verdict :=
+  match gate rows supported activeL activeR with
+  | .publishLeft => if clearedL then .publishLeft else .retain
+  | .publishRight => if clearedR then .publishRight else .retain
+  | v => v
+
+theorem audited_left (rs : List Row) (s x y cl cr : Bool) (h : audited rs s x y cl cr = .publishLeft) :
+    cl = true ∧ rs.all (fits Row.left) = true := by
+  unfold audited at h
+  cases g : gate rs s x y <;> simp only [g] at h <;> cases cl <;> cases cr <;>
+    simp at h <;> exact ⟨rfl, left_matches rs s x y g⟩
+
+theorem audited_right (rs : List Row) (s x y cl cr : Bool) (h : audited rs s x y cl cr = .publishRight) :
+    cr = true ∧ rs.all (fits Row.right) = true := by
+  unfold audited at h
+  cases g : gate rs s x y <;> simp only [g] at h <;> cases cl <;> cases cr <;>
+    simp at h <;> exact ⟨rfl, right_matches rs s x y g⟩
+
+-- The same false consensus is held when the audit does not clear the branch.
+example : audited [⟨4,4,some 4,false,false⟩, ⟨3,3,some 3,false,false⟩, ⟨5,5,none,false,false⟩]
+    true true true false false = .retain := by decide
+
 end Contraprova
 
 structure Trial where
   rows : List (Int × Int × Option Int × Bool × Bool)
   activeL : Bool
   activeR : Bool
+  clearedL : Bool
+  clearedR : Bool
   actual : String
   deriving Lean.FromJson
 
@@ -79,8 +105,8 @@ def main (args : List String) : IO UInt32 := do
   for t in trials do
     let rows := t.rows.map fun (x,y,a,l,r) => Contraprova.Row.mk x y a l r
     let supported := (rows.filter (fun row => row.anchor.isSome)).length ≥ 2
-    let pred := match Contraprova.gate rows supported t.activeL t.activeR with
-      | .hold => "hold" | .ask => "ask" | .publishLeft => "left" | .publishRight => "right"
+    let pred := match Contraprova.audited rows supported t.activeL t.activeR t.clearedL t.clearedR with
+      | .hold => "hold" | .ask => "ask" | .retain => "retain" | .publishLeft => "left" | .publishRight => "right"
     if pred != t.actual then
       IO.eprintln s!"Divergência: Lean {pred}, ARX {t.actual}."
       return 1

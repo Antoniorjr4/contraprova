@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import uuid
 
@@ -16,6 +17,8 @@ from store import Inspection, Store, connect, digest, encoded, export, initializ
 ROOT = Path(__file__).resolve().parent
 PROGRAM = ROOT / "ath"
 LIMIT = 10**9
+# Z3's Python bindings share one global context; audits in one process run one at a time.
+AUDIT_LOCK = threading.Lock()
 
 
 def load(path):
@@ -160,6 +163,55 @@ def prepare(root, data, engine="ath", port=18381, replay=None, scripts=None, job
     return job
 
 
+def fits(rule, trace, anchors):
+    return len(anchors)>=2 and "Abstain" not in rule and all(trace[int(k)-1]==v for k,v in anchors.items())
+
+
+def audit_gate(root, job, bundle, data):
+    """Run the identifiability audit on every branch the witnesses support, before curation.
+
+    The result is durable (audit.json) and bound to the bundle source. Code 0 means the
+    batch is identified, k>0 that another recipe fitting every witness changes interval k,
+    -1 that the audit was inconclusive, unavailable or the branch is unsupported."""
+    work=root/job
+    path=work/"audit.json"
+    if path.exists():
+        gate=load(path)
+        require(gate["source"]==bundle["source"],"auditoria de outra entrada")
+        return gate
+    gate={"source":bundle["source"],"branches":{}}
+    try:
+        from probe import audit
+        import z3  # noqa: F401
+    except ImportError:
+        audit=None
+        gate["unavailable"]="instale requirements-probe.txt: sem auditoria nenhuma série é publicada"
+    for b,(rule,trace) in enumerate(zip(bundle["rules"],bundle["traces"])):
+        entry={"code":-1}
+        if audit is not None and fits(rule,trace,bundle["anchors"]):
+            target=work/f"audit-{b}"
+            if target.exists():
+                shutil.rmtree(target)
+            try:
+                with AUDIT_LOCK:
+                    found=audit(root,job,b,target)
+            except (ValueError,RuntimeError,subprocess.TimeoutExpired) as err:
+                entry["error"]=str(err)[:400]
+            else:
+                entry["relation"]=found["relation"]
+                if found["relation"]=="identified_on_batch":
+                    entry["code"]=0
+                elif found["relation"]=="underdetermined":
+                    entry.update(code=found["interval"],alternative=found["alternative"],series=found["series"])
+        gate["branches"][str(b)]=entry
+    save(path,gate)
+    return gate
+
+
+def cleared(gate):
+    return [int(b) for b,e in gate["branches"].items() if e["code"]==0]
+
+
 def execute(root,job,resume=False,kill=None):
     root=Path(root).resolve()
     require(len(job)==32 and all(c in "0123456789abcdef" for c in job),"ID inválido")
@@ -182,27 +234,43 @@ def execute_locked(root,job,resume,kill):
     samples=load(work/"input.json")["samples"]
     rules,traces,anchors=(bundle[k] for k in ("rules","traces","anchors"))
     start=time.monotonic()
+    gate=audit_gate(root,job,bundle,load(work/"input.json"))
+    audited=time.monotonic()
+    # The curator sees only this snapshot: features plus the branches the audit cleared.
+    world=load(work/"world.json")
+    world.setdefault("inventories",{})["identified"]=[str(b) for b in cleared(gate)]
+    save(work/"curation-world.json",world)
     if bundle["engine"]=="python":
-        verdict=reference.execute(store,rules,traces,anchors,samples)
+        verdict=reference.execute(store,rules,traces,anchors,samples,gate)
     else:
         rows=[literal({"Pixel":{"idx":n,"x":x,"y":y,"anchor":anchors.get(str(n),-2),
                                "fallA":samples[n][0]<samples[n-1][0],"fallB":samples[n][1]<samples[n-1][1]}}) for n,(x,y) in enumerate(zip(*traces),1)]
         args=["["+ ",".join(rows)+"]",*["false" if "Abstain" in r else "true" for r in rules],*[str(next(iter(r.values())).get("lane",0)) for r in rules]]
         with serve(store) as address:
-            opts=["--run-id",job,"--wal",work/"curator.wal","--host",address,"--trusted",work/"world.json","--timeout","2"]
+            opts=["--run-id",job,"--wal",work/"curator.wal","--host",address,"--trusted",work/"curation-world.json","--timeout","2"]
             if kill:
                 opts+=["--kill-at",kill]
             verdict=invoke(work,"curate","resumed" if resume else "curator",args,opts,"resume" if resume else "run")
-    outcome={"job":job,"verdict":verdict,"engine":bundle["engine"],"input_mode":bundle["input_mode"],"rules":rules}
+    outcome={"job":job,"verdict":verdict,"engine":bundle["engine"],"input_mode":bundle["input_mode"],"rules":rules,
+             "audit":{b:{k:v for k,v in e.items() if k!="series"} for b,e in gate["branches"].items()}}
+    if "unavailable" in gate:
+        outcome["audit_unavailable"]=gate["unavailable"]
     if "Ask" in verdict or "Boundary" in verdict:
         idx=next(iter(verdict.values()))["idx"]
         outcome["question"]={"interval":idx,"predictions":[t[idx-1] for t in traces],"sample_pair":load(work/"input.json")["samples"][idx-1:idx+1]}
+    if "Unidentified" in verdict:
+        idx=verdict["Unidentified"]["idx"]
+        branch=next(int(b) for b,e in gate["branches"].items() if e["code"]==idx)
+        rival=gate["branches"][str(branch)]
+        outcome["question"]={"interval":idx,"predictions":[traces[branch][idx-1],rival["series"][idx-1]],
+                             "recipes":[rules[branch],rival["alternative"]],"sample_pair":samples[idx-1:idx+1]}
     if "Published" in verdict:
         with connect(db) as connection:
             rev=connection.execute("SELECT version FROM releases WHERE job=?",(job,)).fetchone()
         require(rev is not None,"o catálogo não contém o efeito confirmado")
         outcome["version"]=rev[0]
-    outcome["curate_s"]=time.monotonic()-start
+    outcome["audit_s"]=audited-start
+    outcome["curate_s"]=time.monotonic()-audited
     save(work/"result.json",outcome)
     return outcome
 

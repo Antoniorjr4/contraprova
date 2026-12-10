@@ -1,0 +1,29 @@
+{
+  "verdict": {
+    "Contradiction": {}
+  },
+  "engine": "ath",
+  "input_mode": "replay",
+  "rules": [
+    {
+      "UnknownDrop": {
+        "gain": 1,
+        "lane": 0
+      }
+    },
+    {
+      "UnknownDrop": {
+        "gain": 3,
+        "lane": 0
+      }
+    }
+  ],
+  "audit": {
+    "0": {
+      "code": -1
+    },
+    "1": {
+      "code": -1
+    }
+  }
+}

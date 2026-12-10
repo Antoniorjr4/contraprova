@@ -2,7 +2,13 @@ module contraprova.curation
 
 -- -2 means no witness, -1 means the witness explicitly reports a gap.
 type Pixel = | Pixel { idx: Int[1..128], x: Int, y: Int, anchor: Int, fallA: Bool, fallB: Bool }
-type Verdict = | Published { branch: Int } | Ask { idx: Int } | Boundary { idx: Int } | Insufficient | Contradiction | RolledBack | PendingReview
+type Verdict = | Published { branch: Int } | Ask { idx: Int } | Boundary { idx: Int } | Unidentified { idx: Int } | Unaudited | Insufficient | Contradiction | RolledBack | PendingReview
+
+-- The identifiability audit runs on the host before curation. Its verdict reaches this
+-- program twice: as a tool answer (0 identified, k > 0 another recipe fitting every
+-- witness changes interval k, -1 inconclusive or unavailable) and as the trusted
+-- snapshot inventory "identified", which the publish contract below requires.
+tool audit_verdict(c: Cap[Audit], branch: Int[0..1]) -> Int[-1..128] ! { Audit } reversible latency 1.0
 
 tool stage_series(c: Cap[Stage], branch: Int[0..1], k: own IdemKey) -> Unit
   ! { Stage } compensable by undo_series provider queryable latency 1.0
@@ -15,10 +21,11 @@ tool undo_lineage(c: Cap[Stage], branch: Int[0..1], k: own IdemKey) -> Unit
 tool clean(c: Cap[Stage]) -> Bool ! { Stage } reversible latency 1.0
 tool publish(c: Cap[Catalog], branch: Int[0..1], k: own IdemKey) -> Unit
   ! { Catalog } irrevocable provider queryable latency 1.0
+  requires s.member("identified", branch)
 
-agent Curator(stage: Cap[Stage], catalog: Cap[Catalog], keys: Cap[IdemKey.Mint])
+agent Curator(stage: Cap[Stage], catalog: Cap[Catalog], keys: Cap[IdemKey.Mint], audit: Cap[Audit])
   budget [tok <= 0, usd <= 0.0, wall <= 60.0] {
-  on decide(rows: List[Pixel,1..128], author: Bool, reviewer: Bool, laneX: Int[0..1], laneY: Int[0..1]) -> Verdict ! { Stage, Catalog, CompensationFailed, TimeoutUnknown } {
+  on decide(rows: List[Pixel,1..128], author: Bool, reviewer: Bool, laneX: Int[0..1], laneY: Int[0..1]) -> Verdict ! { Stage, Catalog, Audit, CompensationFailed, TimeoutUnknown } {
     let supported = any a in rows => a.anchor >= -1 && (any b in rows => b.anchor >= -1 && a.idx != b.idx)
     if not supported { return Insufficient }
     let left = author && (all r in rows => r.anchor == -2 || r.x == r.anchor)
@@ -39,6 +46,11 @@ agent Curator(stage: Cap[Stage], catalog: Cap[Catalog], keys: Cap[IdemKey.Mint])
       }
     }
     let branch = if left { 0 } else { 1 }
+    -- No series leaves without the audit: an alternative recipe holds the batch and
+    -- names the interval whose measurement would separate the two.
+    let found = audit_verdict(audit, branch)
+    if found > 0 { return Unidentified { idx: found } }
+    if found < 0 { return Unaudited }
     let staged = atomic recover clean(stage) {
       stage_series(stage, branch, keys.mint())
       stage_lineage(stage, branch, keys.mint())
