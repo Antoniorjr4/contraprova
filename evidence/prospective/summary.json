@@ -1,0 +1,147 @@
+{
+ "source": "GitHub Actions run 48440607843 (job log; artifact not downloadable from the session)",
+ "model": "Qwen2.5-0.5B-Instruct Q4_K_M, llama.cpp b13056, CPU",
+ "usd": 0.0,
+ "v1": {
+  "cases_sha256": "84e4e7bf24a36b783cce07fd454754a465c897e77f083f658559cb928d5288b1",
+  "batches": 10,
+  "ath": {
+   "without_audit": {
+    "published": 0,
+    "wrong": 0
+   },
+   "with_audit": {
+    "published": 0,
+    "wrong": 0,
+    "held_by_audit": 0
+   },
+   "audit_s_total": 0.38351023099995984,
+   "audit_s_max": 0.13813025599999662,
+   "inference_s_total": 25.17047944300002,
+   "tokens": 5712,
+   "smt_queries": 19,
+   "paired_oracle_equal": true
+  },
+  "python": {
+   "without_audit": {
+    "published": 0,
+    "wrong": 0
+   },
+   "with_audit": {
+    "published": 0,
+    "wrong": 0,
+    "held_by_audit": 0
+   },
+   "audit_s_total": 0.34863915200000406,
+   "audit_s_max": 0.10231255099999714,
+   "inference_s_total": 24.147602547999995,
+   "tokens": 5712,
+   "smt_queries": 19,
+   "paired_oracle_equal": true
+  },
+  "engines_same_verdict": 10,
+  "engines_same_rules": 10
+ },
+ "v2": {
+  "cases_sha256": "ff0abc3d07c8d2502ba1f62d45f0277e60b9d11fe7e02efa2c23d0ca5ac0629a",
+  "batches": 20,
+  "ath": {
+   "without_audit": {
+    "published": 2,
+    "wrong": 0
+   },
+   "with_audit": {
+    "published": 2,
+    "wrong": 0,
+    "held_by_audit": 0
+   },
+   "audit_s_total": 0.11383503099997938,
+   "audit_s_max": 0.04568653300000847,
+   "inference_s_total": 50.965149049000104,
+   "tokens": 11974,
+   "smt_queries": 24,
+   "paired_oracle_equal": true
+  },
+  "python": {
+   "without_audit": {
+    "published": 2,
+    "wrong": 0
+   },
+   "with_audit": {
+    "published": 2,
+    "wrong": 0,
+    "held_by_audit": 0
+   },
+   "audit_s_total": 0.08010166299996513,
+   "audit_s_max": 0.03749199400002112,
+   "inference_s_total": 50.45706574299999,
+   "tokens": 11974,
+   "smt_queries": 24,
+   "paired_oracle_equal": true
+  },
+  "engines_same_verdict": 20,
+  "engines_same_rules": 20
+ },
+ "runs": [
+  "pump-agree ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Boundary': {'idx': 3}} None audit 0.14s",
+  "pump-agree python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Boundary': {'idx': 3}} None audit 0.10s",
+  "meter-gain python [{'Abstain': {}}, {'UnknownDrop': {'gain': 5, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "meter-gain ath [{'Abstain': {}}, {'UnknownDrop': {'gain': 5, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "copied-lane ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "copied-lane python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "gap-policy python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Boundary': {'idx': 4}} None audit 0.10s",
+  "gap-policy ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Boundary': {'idx': 4}} None audit 0.10s",
+  "split-readers ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Boundary': {'idx': 3}} None audit 0.10s",
+  "split-readers python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Boundary': {'idx': 3}} None audit 0.10s",
+  "interval-reg python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "interval-reg ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "wrap-16 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 16, 'lane': 1}}] {'Contradiction': {}} None audit 0.00s",
+  "wrap-16 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 16, 'lane': 1}}] {'Contradiction': {}} None audit 0.00s",
+  "kilobytes python [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Boundary': {'idx': 2}} None audit 0.04s",
+  "kilobytes ath [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Boundary': {'idx': 2}} None audit 0.04s",
+  "sparse-agree ath [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "sparse-agree python [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "silent-b python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "silent-b ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "pump-agree-1 ath [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.03s",
+  "pump-agree-1 python [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "pump-agree-2 python [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "pump-agree-2 ath [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "meter-gain-1 ath [{'Abstain': {}}, {'UnknownDrop': {'gain': 5, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "meter-gain-1 python [{'Abstain': {}}, {'UnknownDrop': {'gain': 5, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "meter-gain-2 python [{'Abstain': {}}, {'UnknownDrop': {'gain': 5, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "meter-gain-2 ath [{'Abstain': {}}, {'UnknownDrop': {'gain': 5, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "copied-lane-1 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "copied-lane-1 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "copied-lane-2 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "copied-lane-2 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "gap-policy-1 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Published': {'branch': 0}} True audit 0.05s",
+  "gap-policy-1 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Published': {'branch': 0}} True audit 0.04s",
+  "gap-policy-2 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Published': {'branch': 0}} True audit 0.03s",
+  "gap-policy-2 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Published': {'branch': 0}} True audit 0.03s",
+  "split-readers-1 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "split-readers-1 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "split-readers-2 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "split-readers-2 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "interval-reg-1 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "interval-reg-1 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "interval-reg-2 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "interval-reg-2 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "wrap-16-1 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 16, 'lane': 1}}] {'Contradiction': {}} None audit 0.00s",
+  "wrap-16-1 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 16, 'lane': 1}}] {'Contradiction': {}} None audit 0.00s",
+  "wrap-16-2 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 16, 'lane': 1}}] {'Contradiction': {}} None audit 0.00s",
+  "wrap-16-2 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 16, 'lane': 1}}] {'Contradiction': {}} None audit 0.00s",
+  "kilobytes-1 ath [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "kilobytes-1 python [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "kilobytes-2 python [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.01s",
+  "kilobytes-2 ath [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "sparse-agree-1 ath [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "sparse-agree-1 python [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "sparse-agree-2 python [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "sparse-agree-2 ath [{'Abstain': {}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "silent-b-1 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "silent-b-1 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "silent-b-2 python [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s",
+  "silent-b-2 ath [{'UnknownDrop': {'gain': 1, 'lane': 0}}, {'UnknownDrop': {'gain': 1, 'lane': 0}}] {'Contradiction': {}} None audit 0.00s"
+ ]
+}
