@@ -1,0 +1,47 @@
+name: avaliacao-prospectiva
+on:
+  push:
+    branches: [eval/prospectiva]
+  workflow_dispatch:
+jobs:
+  prospective:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aletheia v0.1.0-experimental
+        run: |
+          git clone --depth 1 --branch v0.1.0-experimental https://github.com/Antoniorjr4/Aletheia.git ../aletheia-v010
+          test "$(git -C ../aletheia-v010 rev-parse HEAD)" = 0fd6c8529ef41f29503ee7a6d3f9ab0cd6f3886a
+          cargo build --locked --manifest-path ../aletheia-v010/Cargo.toml -p athc
+      - name: Z3
+        run: python3 -m pip install -r requirements-probe.txt
+      - name: llama.cpp b13056 e Qwen2.5-0.5B Q4_K_M
+        run: |
+          mkdir -p ../llm && cd ../llm
+          curl -sSLf -o llama.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b13056/llama-b13056-bin-ubuntu-x64.tar.gz
+          tar xzf llama.tar.gz
+          curl -sSLf -o qwen.gguf https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf
+          echo "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  qwen.gguf" | sha256sum -c
+      - name: Testes com auditoria obrigatória
+        run: |
+          export ATHC="$(cd ../aletheia-v010 && pwd)/target/debug/athc"
+          for f in ath/*.ath; do "$ATHC" check "$f" > /dev/null; done
+          python3 -m unittest discover -s tests
+      - name: Lotes inéditos
+        run: |
+          export ATHC="$(cd ../aletheia-v010 && pwd)/target/debug/athc"
+          sha256sum experiments/prospective.json
+          cd ../llm/llama-b13056
+          ./llama-server --model ../qwen.gguf --alias contraprova/local --host 127.0.0.1 --port 18381 \
+            --device none --threads 4 --parallel 1 --ctx-size 4096 --no-webui > ../server.log 2>&1 &
+          cd "$GITHUB_WORKSPACE"
+          for i in $(seq 60); do curl -sf http://127.0.0.1:18381/health && break; sleep 2; done
+          python3 experiments/prospective.py --out prospective-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prospective-out
+          path: |
+            prospective-out
+            ../llm/server.log
