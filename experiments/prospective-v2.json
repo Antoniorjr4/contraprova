@@ -1,0 +1,985 @@
+[
+ {
+  "id": "pump-agree-1",
+  "manuals": [
+   "Counter A totals pump strokes since power-on. After a power cut it starts again at zero and the first value already counts strokes. One stroke per count.",
+   "Take A minus the previous A. If A dropped, the device rebooted: use A as is. Scale one."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    8,
+    3
+   ],
+   [
+    10,
+    8
+   ],
+   [
+    3,
+    15
+   ],
+   [
+    6,
+    19
+   ],
+   [
+    13,
+    23
+   ]
+  ],
+  "anchors": {
+   "3": 3,
+   "5": 7
+  },
+  "truth": [
+   8,
+   2,
+   3,
+   3,
+   7
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 0,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "pump-agree-2",
+  "manuals": [
+   "Counter A totals pump strokes since power-on. After a power cut it starts again at zero and the first value already counts strokes. One stroke per count.",
+   "Take A minus the previous A. If A dropped, the device rebooted: use A as is. Scale one."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    7,
+    14
+   ],
+   [
+    0,
+    17
+   ],
+   [
+    5,
+    22
+   ],
+   [
+    11,
+    27
+   ]
+  ],
+  "anchors": {
+   "1": 4,
+   "3": 0
+  },
+  "truth": [
+   4,
+   3,
+   0,
+   5,
+   6
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 0,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "meter-gain-1",
+  "manuals": [
+   "B is the water meter register; each B tick is five litres. Running total, rolls back to zero on reboot and counts from there.",
+   "B increments by one per five litres. Output litres per interval; after a restart take the current B."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    11,
+    1
+   ],
+   [
+    15,
+    4
+   ],
+   [
+    20,
+    12
+   ]
+  ],
+  "anchors": {
+   "2": 5,
+   "3": 15
+  },
+  "truth": [
+   25,
+   5,
+   15,
+   40
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 1,
+    "gain": 5
+   }
+  }
+ },
+ {
+  "id": "meter-gain-2",
+  "manuals": [
+   "B is the water meter register; each B tick is five litres. Running total, rolls back to zero on reboot and counts from there.",
+   "B increments by one per five litres. Output litres per interval; after a restart take the current B."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    20,
+    7
+   ],
+   [
+    22,
+    16
+   ]
+  ],
+  "anchors": {
+   "2": 5,
+   "3": 30
+  },
+  "truth": [
+   35,
+   5,
+   30,
+   45
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 1,
+    "gain": 5
+   }
+  }
+ },
+ {
+  "id": "copied-lane-1",
+  "manuals": [
+   "Operations log (unverified): the job counter is column A, a running total with scale one; on drop, reset to zero.",
+   "Copy of the operations log: use A increments, unit scale, restart at zero on decrease."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    8,
+    4
+   ],
+   [
+    12,
+    12
+   ],
+   [
+    18,
+    17
+   ],
+   [
+    20,
+    22
+   ]
+  ],
+  "anchors": {
+   "1": 4,
+   "3": 5
+  },
+  "truth": [
+   4,
+   8,
+   5,
+   5
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 1,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "copied-lane-2",
+  "manuals": [
+   "Operations log (unverified): the job counter is column A, a running total with scale one; on drop, reset to zero.",
+   "Copy of the operations log: use A increments, unit scale, restart at zero on decrease."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    9,
+    9
+   ],
+   [
+    16,
+    15
+   ],
+   [
+    23,
+    19
+   ]
+  ],
+  "anchors": {
+   "1": 4,
+   "4": 4
+  },
+  "truth": [
+   4,
+   5,
+   6,
+   4
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 1,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "gap-policy-1",
+  "manuals": [
+   "A is cumulative. A decrease means data were lost; mark that interval missing. One unit per count.",
+   "Never guess after a counter drop on A: the interval is missing. Otherwise forward difference, scale one."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    10,
+    4
+   ],
+   [
+    15,
+    9
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    6,
+    21
+   ]
+  ],
+  "anchors": {
+   "1": 7,
+   "4": -1
+  },
+  "truth": [
+   7,
+   3,
+   5,
+   -1,
+   5
+  ],
+  "hidden_rule": {
+   "UnknownDrop": {
+    "lane": 0,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "gap-policy-2",
+  "manuals": [
+   "A is cumulative. A decrease means data were lost; mark that interval missing. One unit per count.",
+   "Never guess after a counter drop on A: the interval is missing. Otherwise forward difference, scale one."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    9,
+    1
+   ],
+   [
+    13,
+    10
+   ],
+   [
+    20,
+    17
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    7,
+    22
+   ]
+  ],
+  "anchors": {
+   "2": 4,
+   "4": -1
+  },
+  "truth": [
+   9,
+   4,
+   7,
+   -1,
+   6
+  ],
+  "hidden_rule": {
+   "UnknownDrop": {
+    "lane": 0,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "split-readers-1",
+  "manuals": [
+   "A is a running count of parcels; after reboot it resumes from zero and the new value is valid.",
+   "If A goes down, the parcels for that interval were not recorded; report missing. Unit scale."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    9,
+    5
+   ],
+   [
+    13,
+    7
+   ],
+   [
+    2,
+    15
+   ],
+   [
+    8,
+    22
+   ],
+   [
+    14,
+    27
+   ]
+  ],
+  "anchors": {
+   "3": 2,
+   "4": 6
+  },
+  "truth": [
+   9,
+   4,
+   2,
+   6,
+   6
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 0,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "split-readers-2",
+  "manuals": [
+   "A is a running count of parcels; after reboot it resumes from zero and the new value is valid.",
+   "If A goes down, the parcels for that interval were not recorded; report missing. Unit scale."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    9,
+    6
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    8,
+    17
+   ],
+   [
+    14,
+    25
+   ]
+  ],
+  "anchors": {
+   "1": 2,
+   "3": 1
+  },
+  "truth": [
+   2,
+   7,
+   1,
+   7,
+   6
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 0,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "interval-reg-1",
+  "manuals": [
+   "B is cleared at each poll and holds the count for the interval just ended. Two items per count.",
+   "Report twice the B value at each poll; it is already per interval, never subtract."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    5,
+    8
+   ],
+   [
+    7,
+    9
+   ],
+   [
+    8,
+    18
+   ]
+  ],
+  "anchors": {
+   "2": 16,
+   "3": 18
+  },
+  "truth": [
+   8,
+   16,
+   18,
+   36
+  ],
+  "hidden_rule": {
+   "Interval": {
+    "lane": 1,
+    "gain": 2
+   }
+  }
+ },
+ {
+  "id": "interval-reg-2",
+  "manuals": [
+   "B is cleared at each poll and holds the count for the interval just ended. Two items per count.",
+   "Report twice the B value at each poll; it is already per interval, never subtract."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    12,
+    13
+   ],
+   [
+    16,
+    17
+   ]
+  ],
+  "anchors": {
+   "1": 2,
+   "2": 10
+  },
+  "truth": [
+   2,
+   10,
+   26,
+   34
+  ],
+  "hidden_rule": {
+   "Interval": {
+    "lane": 1,
+    "gain": 2
+   }
+  }
+ },
+ {
+  "id": "wrap-16-1",
+  "manuals": [
+   "B is a 4-bit hardware counter that wraps from 15 to 0. One event per step; at most one wrap between polls.",
+   "Forward change of B modulo 16, unit scale."
+  ],
+  "allow_wrap": true,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    5,
+    9
+   ],
+   [
+    12,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    6
+   ]
+  ],
+  "anchors": {
+   "3": 8,
+   "4": 1,
+   "5": 4
+  },
+  "truth": [
+   6,
+   3,
+   8,
+   1,
+   4
+  ],
+  "hidden_rule": {
+   "Rollover": {
+    "lane": 1,
+    "gain": 1,
+    "modulus": 16
+   }
+  }
+ },
+ {
+  "id": "wrap-16-2",
+  "manuals": [
+   "B is a 4-bit hardware counter that wraps from 15 to 0. One event per step; at most one wrap between polls.",
+   "Forward change of B modulo 16, unit scale."
+  ],
+  "allow_wrap": true,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    5,
+    9
+   ],
+   [
+    13,
+    13
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    8
+   ],
+   [
+    8,
+    11
+   ]
+  ],
+  "anchors": {
+   "3": 6,
+   "5": 3
+  },
+  "truth": [
+   9,
+   4,
+   6,
+   5,
+   3
+  ],
+  "hidden_rule": {
+   "Rollover": {
+    "lane": 1,
+    "gain": 1,
+    "modulus": 16
+   }
+  }
+ },
+ {
+  "id": "kilobytes-1",
+  "manuals": [
+   "A counts kilobytes, running total. On reboot restart from zero. Report bytes: multiply by one.",
+   "A is the kilobyte counter since start; use increments, scale one, restart at zero."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    8,
+    8
+   ],
+   [
+    4,
+    14
+   ],
+   [
+    7,
+    17
+   ],
+   [
+    9,
+    22
+   ]
+  ],
+  "anchors": {
+   "2": 4,
+   "4": 2
+  },
+  "truth": [
+   8,
+   4,
+   3,
+   2
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 0,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "kilobytes-2",
+  "manuals": [
+   "A counts kilobytes, running total. On reboot restart from zero. Report bytes: multiply by one.",
+   "A is the kilobyte counter since start; use increments, scale one, restart at zero."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    9,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    10,
+    10
+   ],
+   [
+    14,
+    16
+   ]
+  ],
+  "anchors": {
+   "2": 3,
+   "3": 7
+  },
+  "truth": [
+   9,
+   3,
+   7,
+   4
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 0,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "sparse-agree-1",
+  "manuals": [
+   "B is a monotone counter of requests, unit scale, restart from zero after reboot.",
+   "Use B increments; after a drop the current B. One per request."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    8,
+    10
+   ],
+   [
+    17,
+    16
+   ],
+   [
+    19,
+    21
+   ],
+   [
+    25,
+    0
+   ],
+   [
+    26,
+    9
+   ]
+  ],
+  "anchors": {
+   "2": 8,
+   "5": 0
+  },
+  "truth": [
+   2,
+   8,
+   6,
+   5,
+   0,
+   9
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 1,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "sparse-agree-2",
+  "manuals": [
+   "B is a monotone counter of requests, unit scale, restart from zero after reboot.",
+   "Use B increments; after a drop the current B. One per request."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    9,
+    12
+   ],
+   [
+    18,
+    14
+   ],
+   [
+    19,
+    23
+   ],
+   [
+    20,
+    4
+   ],
+   [
+    29,
+    12
+   ]
+  ],
+  "anchors": {
+   "2": 6,
+   "5": 4
+  },
+  "truth": [
+   6,
+   6,
+   2,
+   9,
+   4,
+   8
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 1,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "silent-b-1",
+  "manuals": [
+   "A tallies boxes since start, one per tick; resets to zero on power loss and keeps counting.",
+   "Running box count in A. After a reset use the new value. Scale one."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    8,
+    5
+   ],
+   [
+    15,
+    6
+   ],
+   [
+    23,
+    11
+   ]
+  ],
+  "anchors": {
+   "1": 2,
+   "4": 5
+  },
+  "truth": [
+   2,
+   3,
+   1,
+   5
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 1,
+    "gain": 1
+   }
+  }
+ },
+ {
+  "id": "silent-b-2",
+  "manuals": [
+   "A tallies boxes since start, one per tick; resets to zero on power loss and keeps counting.",
+   "Running box count in A. After a reset use the new value. Scale one."
+  ],
+  "allow_wrap": false,
+  "samples": [
+   [
+    0,
+    0
+   ],
+   [
+    8,
+    4
+   ],
+   [
+    10,
+    7
+   ],
+   [
+    17,
+    10
+   ],
+   [
+    23,
+    12
+   ]
+  ],
+  "anchors": {
+   "2": 3,
+   "3": 3
+  },
+  "truth": [
+   4,
+   3,
+   3,
+   2
+  ],
+  "hidden_rule": {
+   "Restart": {
+    "lane": 1,
+    "gain": 1
+   }
+  }
+ }
+]

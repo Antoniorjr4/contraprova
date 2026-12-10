@@ -52,7 +52,7 @@ def run(out,port,cases_file):
                     "tokens":tokens,"usd":0.0,"real_seconds":elapsed,**load(work/"timing.json"),
                     "audit_s":outcome["audit_s"],"curate_s":outcome["curate_s"],"smt_queries":queries,
                     "input_sha256":digest(data)})
-                print(case["id"],engine,outcome["verdict"],results[-1]["published_correct"],f"audit {outcome['audit_s']:.2f}s",flush=True)
+                print(case["id"],engine,outcome["rules"],outcome["verdict"],results[-1]["published_correct"],f"audit {outcome['audit_s']:.2f}s",flush=True)
                 save(out/"results.json",results)
     pairs={}
     for r in results: pairs.setdefault(r["case"],{})[r["engine"]]=r

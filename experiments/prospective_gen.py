@@ -2,7 +2,8 @@
 import json, random, sys
 sys.path.insert(0, "/home/claude/contraprova")
 import reference
-rng = random.Random(20261210)
+SEED, COVER, REPS = (20261210, False, 1) if len(sys.argv) < 3 else (int(sys.argv[2]), True, 2)
+rng = random.Random(SEED)
 
 def batch(rule, n, other, drops=(), start=(0,0), wrap=None):
     lane = next(iter(rule.values()))["lane"]
@@ -17,12 +18,22 @@ def batch(rule, n, other, drops=(), start=(0,0), wrap=None):
     return rows, truth
 
 cases=[]
-def add(id, manuals, rule, n, k, drops=(), wrap=None, start=(0,0), allow=False, anchors=None):
+def one(id, manuals, rule, n, k, drops=(), wrap=None, start=(0,0), allow=False, anchors=None):
     s,t=batch(rule,n,None,drops,start,wrap)
     if anchors is None:
-        idx=sorted(rng.sample(range(1,n),k)); anchors={str(i):t[i-1] for i in idx}
+        if COVER:
+            # v2 protocol: every downward edge is witnessed, as the curator demands, plus one more interval.
+            falls={i for i in range(1,n) if s[i][0]<s[i-1][0] or s[i][1]<s[i-1][1]}
+            rest=[i for i in range(1,n) if i not in falls]
+            idx=sorted(falls|set(rng.sample(rest,max(1,2-len(falls)))))
+        else:
+            idx=sorted(rng.sample(range(1,n),k))
+        anchors={str(i):t[i-1] for i in idx}
     cases.append({"id":id,"manuals":manuals,"allow_wrap":allow,"samples":s,"anchors":anchors,"truth":t,"hidden_rule":rule})
 
+def add(id,*a,**k):
+    for r in range(REPS):
+        one(id if REPS==1 else f"{id}-{r+1}",*a,**k)
 R=lambda m,l,g,**x:{m:{"lane":l,"gain":g,**x}}
 add("pump-agree",["Counter A totals pump strokes since power-on. After a power cut it starts again at zero and the first value already counts strokes. One stroke per count.",
     "Take A minus the previous A. If A dropped, the device rebooted: use A as is. Scale one."],R("Restart",0,1),6,2,drops=(3,))

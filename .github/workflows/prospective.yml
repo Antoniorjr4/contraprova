@@ -37,11 +37,13 @@ jobs:
             --device none --threads 4 --parallel 1 --ctx-size 4096 --no-webui > ../server.log 2>&1 &
           cd "$GITHUB_WORKSPACE"
           for i in $(seq 60); do curl -sf http://127.0.0.1:18381/health && break; sleep 2; done
-          python3 experiments/prospective.py --out prospective-out
+          python3 experiments/prospective.py --out prospective-out/v1 --cases experiments/prospective.json
+          python3 experiments/prospective.py --out prospective-out/v2 --cases experiments/prospective-v2.json
+      - name: Log do servidor
+        if: always()
+        run: mkdir -p prospective-out && cp ../llm/server.log prospective-out/ || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: prospective-out
-          path: |
-            prospective-out
-            ../llm/server.log
+          path: prospective-out
